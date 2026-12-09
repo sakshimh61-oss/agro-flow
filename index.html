@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krishi Salahe – Smart Agriculture Advisor, Bidar</title>
+<style>
+:root{--bg:#f2f5ec;--ink:#1c2a1e;--card:#fff;--ac:#2f6b3a;--line:#d5dcc9;--warn:#a85d00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Georgia,serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 14px 6px;max-width:440px;margin:auto}
+header h1{margin:0;font-size:22px}header small{color:#566}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;max-width:440px;margin:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:8px 14px;font:inherit;font-size:14px}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:440px;margin:auto;padding:0 14px 40px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.verdict{font-size:24px;line-height:1.3;font-weight:700;border-left:6px solid var(--ac);padding-left:12px}
+.verdict.skip{border-color:var(--warn)}.verdict.water{border-color:var(--bad)}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.row:last-child{border:0}
+select,input,button.go{width:100%;font:inherit;padding:10px;margin:6px 0;border-radius:8px;border:1px solid var(--line)}
+button.go{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+label{font-size:14px;color:#566}
+#log{max-height:300px;overflow:auto}
+.me{text-align:right;color:var(--ac)}
+small.n{display:block;color:#566;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>Krishi Salahe</h1><small>Smart agriculture advisor for Bidar farmers</small></header>
+<nav id="nav"></nav>
+<main>
+
+<section class="tab on" id="home">
+  <div class="card"><label>Your crop</label>
+  <select id="crop" onchange="setCrop(this.value)"></select></div>
+  <div class="card"><div class="verdict" id="verdict">Loading advice…</div>
+  <small class="n" id="why"></small>
+  <small class="n" id="status">Connecting…</small></div>
+  <div class="card">
+    <div class="row"><span>Soil moisture</span><b id="m">--</b></div>
+    <div class="row"><span>Temperature</span><b id="t">--</b></div>
+    <div class="row"><span>Pump</span><b id="p">--</b></div>
+    <div class="row"><span>Rain chance today</span><b id="r">--</b></div>
+  </div>
+</section>
+
+<section class="tab" id="select">
+  <div class="card"><b>Which crop should I grow?</b>
+  <label>Season</label><select id="s_season"><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option></select>
+  <label>Soil type</label><select id="s_soil"><option value="black">Black soil</option><option value="red">Red soil</option></select>
+  <label>Water available</label><select id="s_water"><option value="1">Low (rain only)</option><option value="2">Medium</option><option value="3">High (borewell/canal)</option></select>
+  <button class="go" onclick="recommend()">Get recommendation</button></div>
+  <div id="s_out"></div>
+</section>
+
+<section class="tab" id="weather">
+  <div class="card"><b>Weather advice for Bidar</b><div id="w_out">Loading forecast…</div></div>
+</section>
+
+<section class="tab" id="guide">
+  <div class="card"><b id="g_title"></b><div id="g_out"></div>
+  <small class="n">General guidance only. Confirm local details with your nearest Krishi Vigyan Kendra or agriculture office.</small></div>
+</section>
+
+<section class="tab" id="ask">
+  <div class="card"><div id="log"><div>Ask about watering, rain, spraying, crops or fertilizer.</div></div>
+  <input id="q" placeholder="Type your question" onkeydown="if(event.key==='Enter')ask()">
+  <button class="go" onclick="ask()">Ask advisor</button></div>
+</section>
+
+<section class="tab" id="sim">
+  <div class="card"><b>Virtual field (no hardware needed)</b>
+  <label>Soil moisture: <b id="sm_v">40</b>%</label><input type="range" id="sm" min="0" max="100" value="40" oninput="sim()">
+  <label>Temperature: <b id="st_v">30</b>°C</label><input type="range" id="st" min="15" max="45" value="30" oninput="sim()">
+  <small class="n">Runs the same rule as the ESP32 code: pump on below the crop's low limit, off above its high limit. Readings also go to Firebase if it is set up.</small>
+  <button class="go" onclick="stopSim()">Resume Live ESP32 Data</button></div>
+</section>
+</main>
+<script>
+const DB="https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app"; // no slash at the end
+// Order MUST match the ESP32 code. Values are placeholders: verify locally.
+const CROPS=[
+ {n:"Tur (pigeon pea)",low:30,high:50,season:["kharif"],soil:["black","red"],need:1,
+  guide:["Sowing: start of monsoon, on well-drained soil.","Water: needs little; irrigate only at flowering and pod filling if dry.","Care: weed in the first 6 weeks; watch for pod borer.","Harvest: when most pods turn brown."]},
+ {n:"Jowar (sorghum)",low:25,high:45,season:["kharif","rabi"],soil:["black","red"],need:1,
+  guide:["Sowing: kharif with the monsoon, or rabi after rains.","Water: hardy; one or two irrigations at critical stages.","Care: thin plants early; check for stem borer.","Harvest: when grains are hard."]},
+ {n:"Chickpea",low:25,high:40,season:["rabi"],soil:["black"],need:1,
+  guide:["Sowing: October to November on black soil.","Water: usually grows on stored moisture; avoid waterlogging.","Care: watch for pod borer and wilt.","Harvest: when leaves dry and pods turn yellow-brown."]},
+ {n:"Sugarcane",low:50,high:75,season:["kharif","rabi"],soil:["black","red"],need:3,
+  guide:["Planting: use disease-free setts.","Water: needs regular irrigation, so use sensor-guided watering to save water.","Care: apply fertilizer in splits; earth up the crop.","Harvest: about 10 to 12 months after planting."]}
+];
+let ci=0,S={},W={rain:null,tmax:null,days:[]},simMode=false,cropLockUntil=0;
+const $=id=>document.getElementById(id);
+
+// Tabs
+const TABS=[["home","Home"],["select","Crop selection"],["weather","Weather"],["guide","Guidance"],["ask","Ask advisor"],["sim","Simulator"]];
+$("nav").innerHTML=TABS.map(([id,l],i)=>`<button class="${i?"":"on"}" onclick="show('${id}',this)">${l}</button>`).join("");
+function show(id,b){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id===id));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));}
+$("crop").innerHTML=CROPS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join("");
+
+// Live sensor data from Firebase
+async function refresh(){
+ if(simMode)return;
+ try{
+  const res=await fetch(DB+"/field1.json");
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const d=await res.json();
+  if(!d){$("status").textContent="Connected, but no data yet. Run the Wokwi simulation.";}
+  else{
+   S=d;
+   if(Date.now()>cropLockUntil){
+    const k=CROPS.findIndex(c=>c.n.startsWith(d.crop));
+    if(k>=0&&k!==ci){ci=k;$("crop").value=ci;guide();}
+   }
+   $("m").textContent=d.moisture+"%";$("t").textContent=d.temp+"°C";
+   $("p").textContent=d.pump?"ON":"OFF";
+   $("status").textContent="Live data received at "+new Date().toLocaleTimeString();
+  }
+ }catch(e){$("status").textContent="Database error: "+e.message;}
+ render();
+}
+function setCrop(i){
+ ci=+i;$("crop").value=ci;cropLockUntil=Date.now()+8000;
+ fetch(DB+"/control/cropIndex.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ci)}).catch(()=>{});
+ if(simMode)sim();else render();
+ guide();
+}
+
+// Weather from Open-Meteo (free, no key)
+async function loadWeather(){
+ try{const u="https://api.open-meteo.com/v1/forecast?latitude=17.91&longitude=77.53&daily=precipitation_probability_max,temperature_2m_max&timezone=Asia%2FKolkata&forecast_days=3";
+  const d=(await(await fetch(u)).json()).daily;
+  W.rain=d.precipitation_probability_max[0];W.tmax=d.temperature_2m_max[0];
+  W.days=d.time.map((t,i)=>({t,r:d.precipitation_probability_max[i],h:d.temperature_2m_max[i]}));
+  $("r").textContent=W.rain+"%";
+  $("w_out").innerHTML=W.days.map(x=>`<div class="row"><span>${x.t}</span><span>Rain ${x.r}%, High ${x.h}°C</span></div>`).join("")+
+   "<p>"+wtips().join("</p><p>")+"</p>";
+ }catch(e){$("w_out").textContent="Forecast unavailable. Check internet and try again.";}
+ render();
+}
+function wtips(){
+ if(W.rain==null)return["Forecast not loaded yet."];
+ const t=[];
+ t.push(W.rain>=60?"Rain is likely: delay spraying and fertilizer so they do not wash away.":"Low rain chance: a good window for spraying and fertilizer, early morning or evening.");
+ if(W.tmax>=36)t.push("High heat ("+W.tmax+"°C): water in the evening to cut evaporation.");
+ return t;
+}
+
+// Core irrigation recommendation: sensor + crop + forecast
+function advice(){
+ const c=CROPS[ci];
+ if(S.moisture==null)return{t:"Waiting for sensor data…",k:"",w:"Start the Wokwi simulation so readings appear."};
+ const rain=W.rain==null?0:W.rain;
+ if(S.moisture<c.low){
+  if(rain>=60)return{t:"Skip watering today",k:"skip",w:`Soil is dry (${S.moisture}%), but rain is likely (${rain}%). Check again tomorrow.`};
+  return{t:"Water now",k:"water",w:`Moisture ${S.moisture}% is below the ${c.low}% that ${c.n} needs.`};
+ }
+ if(S.moisture>c.high)return{t:"No watering needed",k:"",w:`Soil is wet enough (${S.moisture}%).`};
+ return{t:"Moisture is good",k:"",w:`${S.moisture}% is in the ideal range for ${c.n}.`};
+}
+function render(){const a=advice();$("verdict").textContent=a.t;$("verdict").className="verdict "+a.k;$("why").textContent=a.w;}
+
+// Crop selection (simple scoring)
+function recommend(){
+ const se=$("s_season").value,so=$("s_soil").value,w=+$("s_water").value;
+ const r=CROPS.map((c,idx)=>({c,idx,s:(c.season.includes(se)?2:0)+(c.soil.includes(so)?1:0)+(c.need<=w?2:-2)}))
+  .sort((a,b)=>b.s-a.s).slice(0,3);
+ $("s_out").innerHTML=r.map((x,i)=>`<div class="card"><b>${i+1}. ${x.c.n}</b><br>Match score: ${x.s} of 5<br><small>Water need: ${["","low","medium","high"][x.c.need]}</small><button class="go" onclick="setCrop(${x.idx});show('home',document.querySelector('#nav button'))">Select this crop</button></div>`).join("");
+}
+
+// Cultivation guidance
+function guide(){$("g_title").textContent=CROPS[ci].n;$("g_out").innerHTML="<ul><li>"+CROPS[ci].guide.join("</li><li>")+"</li></ul>";}
+
+// Ask advisor (rule-based; uses live data)
+function ask(){
+ const q=$("q").value.trim();if(!q)return;
+ const l=q.toLowerCase(),a=advice(),c=CROPS[ci];let r;
+ if(/water|irrigat|pump|moist/.test(l))r=a.t+". "+a.w;
+ else if(/rain|weather|forecast|hot|heat/.test(l))r=wtips().join(" ");
+ else if(/spray|pesticide|fertili/.test(l))r=(W.rain>=60?"Do not spray or fertilize now, rain is likely.":"Conditions look fine for spraying and fertilizer, early morning or evening is best.");
+ else if(/crop|grow|plant|sow/.test(l))r="Open the Crop selection tab to compare crops for your season, soil and water. You are currently on "+c.n+".";
+ else r="I can help with watering, weather, spraying and crop choice. For "+c.n+": "+a.t+".";
+ $("log").innerHTML+=`<div class="me">${q.replace(/</g,"&lt;")}</div><div>${r}</div>`;
+ $("q").value="";$("log").scrollTop=1e6;
+}
+
+// Software simulator: same pump rule as the ESP32 code
+let simPump=false;
+function sim(){
+ simMode=true;
+ const m=+$("sm").value,t=+$("st").value,c=CROPS[ci];
+ $("sm_v").textContent=m;$("st_v").textContent=t;
+ if(m<c.low)simPump=true;else if(m>c.high)simPump=false;
+ S={moisture:m,temp:t,pump:simPump,crop:c.n.split(" ")[0]};
+ $("m").textContent=m+"%";$("t").textContent=t+"°C";$("p").textContent=simPump?"ON":"OFF";
+ $("status").textContent="Simulator active (syncing to Firebase)";
+ render();
+ fetch(DB+"/field1.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)}).catch(()=>{});
+}
+function stopSim(){simMode=false;$("status").textContent="Reconnecting to live ESP32…";refresh();}
+
+guide();loadWeather();refresh();
+setInterval(refresh,3000);setInterval(loadWeather,600000);
+</script>
+</body>
+</html>

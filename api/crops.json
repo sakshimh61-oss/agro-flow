@@ -1,0 +1,50 @@
+{
+  "location": "Bidar, Karnataka",
+  "database": "https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "endpoints": {
+    "sensorData": "/field1.json",
+    "cropControl": "/control/cropIndex.json"
+  },
+  "crops": [
+    {
+      "index": 0,
+      "id": "tur",
+      "name": "Tur (pigeon pea)",
+      "low": 30,
+      "high": 50,
+      "season": ["kharif"],
+      "soil": ["black", "red"],
+      "waterNeed": 1
+    },
+    {
+      "index": 1,
+      "id": "jowar",
+      "name": "Jowar (sorghum)",
+      "low": 25,
+      "high": 45,
+      "season": ["kharif", "rabi"],
+      "soil": ["black", "red"],
+      "waterNeed": 1
+    },
+    {
+      "index": 2,
+      "id": "chickpea",
+      "name": "Chickpea",
+      "low": 25,
+      "high": 40,
+      "season": ["rabi"],
+      "soil": ["black"],
+      "waterNeed": 1
+    },
+    {
+      "index": 3,
+      "id": "sugarcane",
+      "name": "Sugarcane",
+      "low": 50,
+      "high": 75,
+      "season": ["kharif", "rabi"],
+      "soil": ["black", "red"],
+      "waterNeed": 3
+    }
+  ]
+}

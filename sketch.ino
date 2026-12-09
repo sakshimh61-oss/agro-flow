@@ -1,0 +1,80 @@
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include "DHT.h"
+
+const char* DB = "https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app"; // no slash at end
+
+#define MOIST_PIN 34
+#define DHT_PIN 15
+#define RELAY_PIN 26
+
+DHT dht(DHT_PIN, DHT22);
+
+struct Crop { const char* name; int low; int high; };
+Crop crops[] = {
+  {"Tur", 30, 50},
+  {"Jowar", 25, 45},
+  {"Chickpea", 25, 40},
+  {"Sugarcane", 50, 75}
+};
+int cropIndex = 0;
+bool pumpOn = false;
+
+void sendData(int moisture, float temp, Crop c) {
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient http;
+  http.begin(client, String(DB) + "/field1.json");
+  http.addHeader("Content-Type", "application/json");
+  String body = "{\"moisture\":" + String(moisture) +
+                ",\"temp\":" + String(temp, 1) +
+                ",\"pump\":" + (pumpOn ? "true" : "false") +
+                ",\"crop\":\"" + c.name + "\"}";
+  http.PUT(body);
+  http.end();
+}
+
+void readCrop() {
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient http;
+  http.begin(client, String(DB) + "/control/cropIndex.json");
+  if (http.GET() == 200) {
+    String s = http.getString();
+    s.trim();
+    if (s.length() > 0 && isDigit(s[0])) {
+      int i = s.toInt();
+      if (i >= 0 && i < 4) cropIndex = i;
+    }
+  }
+  http.end();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAY_PIN, OUTPUT);
+  dht.begin();
+  WiFi.begin("Wokwi-GUEST", "", 6);
+}
+
+void loop() {
+  int moisture = map(analogRead(MOIST_PIN), 0, 4095, 0, 100);
+  float temp = dht.readTemperature();
+  if (isnan(temp)) temp = 0;
+
+  bool online = (WiFi.status() == WL_CONNECTED);
+  if (online) readCrop();
+  Crop c = crops[cropIndex];
+
+  // Core logic: works even with no internet
+  if (moisture < c.low) pumpOn = true;
+  else if (moisture > c.high) pumpOn = false;
+  digitalWrite(RELAY_PIN, pumpOn ? HIGH : LOW);
+
+  if (online) sendData(moisture, temp, c);
+
+  Serial.printf("%s | %d%% | %.1fC | Pump %s | %s\n", c.name, moisture,
+                temp, pumpOn ? "ON" : "OFF", online ? "online" : "offline");
+  delay(3000);
+}
