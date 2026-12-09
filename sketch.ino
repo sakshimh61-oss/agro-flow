@@ -16,8 +16,13 @@ Crop crops[] = {
   {"Tur", 30, 50},
   {"Jowar", 25, 45},
   {"Chickpea", 25, 40},
-  {"Sugarcane", 50, 75}
+  {"Sugarcane", 50, 75},
+  {"Soybean", 35, 55},
+  {"Green Gram", 30, 48},
+  {"Sunflower", 30, 50},
+  {"Maize", 40, 65}
 };
+const int NUM_CROPS = sizeof(crops) / sizeof(crops[0]);
 int cropIndex = 0;
 bool pumpOn = false;
 
@@ -46,7 +51,7 @@ void readCrop() {
     s.trim();
     if (s.length() > 0 && isDigit(s[0])) {
       int i = s.toInt();
-      if (i >= 0 && i < 4) cropIndex = i;
+      if (i >= 0 && i < NUM_CROPS) cropIndex = i;
     }
   }
   http.end();
