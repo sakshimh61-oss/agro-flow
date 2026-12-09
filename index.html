@@ -22,6 +22,14 @@ main{max-width:440px;margin:auto;padding:0 14px 40px}
 .row:last-child{border:0}
 select,input,button.go{width:100%;font:inherit;padding:10px;margin:6px 0;border-radius:8px;border:1px solid var(--line)}
 button.go{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.scen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.scen button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+.scen button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.sav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sav div{background:var(--bg);border-radius:8px;padding:10px;text-align:center}
+.sav b{display:block;font-size:20px;color:var(--ac)}
+.alertbox{background:#f8faf4;border-left:4px solid var(--ac);padding:8px 10px;margin:6px 0;border-radius:4px;font-size:14px}
+details summary{cursor:pointer;font-size:13px;color:#566;margin-top:8px}
 label{font-size:14px;color:#566}
 #log{max-height:300px;overflow:auto}
 .me{text-align:right;color:var(--ac)}
@@ -42,8 +50,38 @@ small.n{display:block;color:#566;font-size:13px;margin-top:8px}
   <div class="card">
     <div class="row"><span>Soil moisture</span><b id="m">--</b></div>
     <div class="row"><span>Temperature</span><b id="t">--</b></div>
+    <div class="row"><span>Humidity</span><b id="h">--</b></div>
     <div class="row"><span>Pump</span><b id="p">--</b></div>
     <div class="row"><span>Rain chance today</span><b id="r">--</b></div>
+  </div>
+  <div class="card">
+    <b>Live Demo Scenarios</b>
+    <div class="scen">
+      <button onclick="runScenario('drought',this)">☀️ Drought</button>
+      <button onclick="runScenario('rain',this)">🌧️ Heavy Rain</button>
+      <button onclick="runScenario('normal',this)">🌿 Normal</button>
+      <button class="on" id="liveBtn" onclick="stopSim(this)">📡 Live</button>
+    </div>
+  </div>
+  <div class="card">
+    <b>Savings vs Fixed Schedule</b>
+    <div class="sav">
+      <div><b id="sav_l">0 L</b><small>Water saved</small></div>
+      <div><b id="sav_kwh">0.0 kWh</b><small>Electricity saved</small></div>
+    </div>
+    <small class="n" id="sav_note">Counts water &amp; power saved whenever sensor or rain forecast skips unnecessary pumping.</small>
+  </div>
+  <div class="card">
+    <b>Telegram Alert (English &amp; ಕನ್ನಡ)</b>
+    <div class="alertbox" id="tg_en">Waiting for field status…</div>
+    <div class="alertbox" id="tg_kn">ಕ್ಷೇತ್ರದ ಸ್ಥಿತಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</div>
+    <details>
+      <summary>Optional: Connect real Telegram Bot</summary>
+      <input id="tg_tok" placeholder="Bot Token (e.g. 123456:ABC...)" onchange="saveTg()">
+      <input id="tg_cid" placeholder="Chat ID (e.g. 987654321)" onchange="saveTg()">
+      <button class="go" onclick="sendTgAlert(true)">Send Test Alert</button>
+      <small class="n" id="tg_stat"></small>
+    </details>
   </div>
 </section>
 
@@ -75,6 +113,7 @@ small.n{display:block;color:#566;font-size:13px;margin-top:8px}
   <div class="card"><b>Virtual field (no hardware needed)</b>
   <label>Soil moisture: <b id="sm_v">40</b>%</label><input type="range" id="sm" min="0" max="100" value="40" oninput="sim()">
   <label>Temperature: <b id="st_v">30</b>°C</label><input type="range" id="st" min="15" max="45" value="30" oninput="sim()">
+  <label>Humidity: <b id="sh_v">55</b>%</label><input type="range" id="sh" min="20" max="95" value="55" oninput="sim()">
   <small class="n">Runs the same rule as the ESP32 code: pump on below the crop's low limit, off above its high limit. Readings also go to Firebase if it is set up.</small>
   <button class="go" onclick="stopSim()">Resume Live ESP32 Data</button></div>
 </section>
@@ -83,16 +122,17 @@ small.n{display:block;color:#566;font-size:13px;margin-top:8px}
 const DB="https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app"; // no slash at the end
 // Order MUST match the ESP32 code. Values are placeholders: verify locally.
 const CROPS=[
- {n:"Tur (pigeon pea)",low:30,high:50,season:["kharif"],soil:["black","red"],need:1,
+ {n:"Tur (pigeon pea)",kn:"ತೊಗರಿ",low:30,high:50,season:["kharif"],soil:["black","red"],need:1,
   guide:["Sowing: start of monsoon, on well-drained soil.","Water: needs little; irrigate only at flowering and pod filling if dry.","Care: weed in the first 6 weeks; watch for pod borer.","Harvest: when most pods turn brown."]},
- {n:"Jowar (sorghum)",low:25,high:45,season:["kharif","rabi"],soil:["black","red"],need:1,
+ {n:"Jowar (sorghum)",kn:"ಜೋಳ",low:25,high:45,season:["kharif","rabi"],soil:["black","red"],need:1,
   guide:["Sowing: kharif with the monsoon, or rabi after rains.","Water: hardy; one or two irrigations at critical stages.","Care: thin plants early; check for stem borer.","Harvest: when grains are hard."]},
- {n:"Chickpea",low:25,high:40,season:["rabi"],soil:["black"],need:1,
+ {n:"Chickpea",kn:"ಕಡಲೆ",low:25,high:40,season:["rabi"],soil:["black"],need:1,
   guide:["Sowing: October to November on black soil.","Water: usually grows on stored moisture; avoid waterlogging.","Care: watch for pod borer and wilt.","Harvest: when leaves dry and pods turn yellow-brown."]},
- {n:"Sugarcane",low:50,high:75,season:["kharif","rabi"],soil:["black","red"],need:3,
+ {n:"Sugarcane",kn:"ಕಬ್ಬು",low:50,high:75,season:["kharif","rabi"],soil:["black","red"],need:3,
   guide:["Planting: use disease-free setts.","Water: needs regular irrigation, so use sensor-guided watering to save water.","Care: apply fertilizer in splits; earth up the crop.","Harvest: about 10 to 12 months after planting."]}
 ];
-let ci=0,S={},W={rain:null,tmax:null,days:[]},simMode=false,cropLockUntil=0;
+let ci=0,S={},W={rain:null,tmax:null,days:[]},simMode=false,cropLockUntil=0,rainOverride=null;
+let savedLitres=+(localStorage.getItem("ks_sav_l")||0),savedKwh=+(localStorage.getItem("ks_sav_k")||0),lastAlertKey="";
 const $=id=>document.getElementById(id);
 
 // Tabs
@@ -117,8 +157,10 @@ async function refresh(){
     if(k>=0&&k!==ci){ci=k;$("crop").value=ci;guide();}
    }
    $("m").textContent=d.moisture+"%";$("t").textContent=d.temp+"°C";
+   $("h").textContent=(d.humidity!=null?d.humidity+"%":"--");
    $("p").textContent=d.pump?"ON":"OFF";
    $("status").textContent="Live data received at "+new Date().toLocaleTimeString();
+   updateSavingsAndAlerts();
   }
  }catch(e){$("status").textContent="Database error: "+e.message;}
  render();
@@ -154,7 +196,7 @@ function wtips(){
 function advice(){
  const c=CROPS[ci];
  if(S.moisture==null)return{t:"Waiting for sensor data…",k:"",w:"Start the Wokwi simulation so readings appear."};
- const rain=W.rain==null?0:W.rain;
+ const rain=rainOverride!=null?rainOverride:(W.rain==null?0:W.rain);
  if(S.moisture<c.low){
   if(rain>=60)return{t:"Skip watering today",k:"skip",w:`Soil is dry (${S.moisture}%), but rain is likely (${rain}%). Check again tomorrow.`};
   return{t:"Water now",k:"water",w:`Moisture ${S.moisture}% is below the ${c.low}% that ${c.n} needs.`};
@@ -163,6 +205,70 @@ function advice(){
  return{t:"Moisture is good",k:"",w:`${S.moisture}% is in the ideal range for ${c.n}.`};
 }
 function render(){const a=advice();$("verdict").textContent=a.t;$("verdict").className="verdict "+a.k;$("why").textContent=a.w;}
+
+// Savings counter (compared to fixed 2000 L / 1.5 kWh per watering cycle)
+function renderSavings(){
+ $("sav_l").textContent=savedLitres.toLocaleString()+" L";
+ $("sav_kwh").textContent=savedKwh.toFixed(1)+" kWh";
+}
+function addSaving(litres,kwh){
+ savedLitres+=litres;savedKwh+=kwh;
+ localStorage.setItem("ks_sav_l",savedLitres);
+ localStorage.setItem("ks_sav_k",savedKwh.toFixed(1));
+ renderSavings();
+}
+
+// Bilingual Telegram Alerts (English & Kannada)
+function buildAlerts(){
+ const c=CROPS[ci],a=advice(),rain=rainOverride!=null?rainOverride:(W.rain==null?0:W.rain);
+ if(S.moisture==null)return null;
+ if(S.pump||a.k==="water"){
+  return{
+   key:"dry-"+c.n+"-"+S.moisture,
+   en:`Field 1 (${c.n}) is dry (${S.moisture}%), pump started.`,
+   kn:`ಹೊಲ 1 (${c.kn}) ಒಣಗಿದೆ (${S.moisture}%), ಪಂಪ್ ಚಾಲೂ ಮಾಡಲಾಗಿದೆ.`
+  };
+ }
+ if(a.k==="skip"){
+  return{
+   key:"rain-"+c.n+"-"+rain,
+   en:`Rain likely (${rain}%) — watering skipped for ${c.n} to save water.`,
+   kn:`ಮಳೆ ಸಾಧ್ಯತೆ (${rain}%) — ನೀರು ಉಳಿಸಲು ${c.kn} ಬೆಳೆಗೆ ನೀರು ಹಾಕುವುದು ತಪ್ಪಿಸಲಾಗಿದೆ.`
+  };
+ }
+ return{
+  key:"ok-"+c.n,
+  en:`Field 1 (${c.n}) moisture is ${S.moisture}% — pump OFF.`,
+  kn:`ಹೊಲ 1 (${c.kn}) ತೇವಾಂಶ ${S.moisture}% ಇದೆ — ಪಂಪ್ ಬಂದ್ ಆಗಿದೆ.`
+ };
+}
+function saveTg(){
+ localStorage.setItem("ks_tg_tok",$("tg_tok").value.trim());
+ localStorage.setItem("ks_tg_cid",$("tg_cid").value.trim());
+}
+async function sendTgAlert(manual){
+ const msg=buildAlerts()||{en:"Krishi Salahe test alert: system connected.",kn:"ಕೃಷಿ ಸಲಹೆ ಪರೀಕ್ಷಾ ಸಂದೇಶ: ಸಿಸ್ಟಮ್ ಸಂಪರ್ಕಗೊಂಡಿದೆ."};
+ const tok=localStorage.getItem("ks_tg_tok")||"",cid=localStorage.getItem("ks_tg_cid")||"";
+ if(!tok||!cid){if(manual)$("tg_stat").textContent="Enter Bot Token and Chat ID first.";return;}
+ try{
+  const res=await fetch(`https://api.telegram.org/bot${tok}/sendMessage`,{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({chat_id:cid,text:msg.en+"\n"+msg.kn})
+  });
+  $("tg_stat").textContent=res.ok?"Telegram alert sent!":"Telegram error: HTTP "+res.status;
+ }catch(e){$("tg_stat").textContent="Telegram error: "+e.message;}
+}
+function updateSavingsAndAlerts(){
+ const a=advice(),msg=buildAlerts();
+ if(a.k==="skip"||a.t==="No watering needed"||a.t==="Moisture is good"){
+  if(lastAlertKey!==(msg&&msg.key)){addSaving(a.k==="skip"?2000:1200,a.k==="skip"?1.5:0.9);}
+ }
+ if(msg){
+  $("tg_en").textContent=msg.en;$("tg_kn").textContent=msg.kn;
+  if(msg.key!==lastAlertKey&&(S.pump||a.k==="skip")){lastAlertKey=msg.key;sendTgAlert(false);}
+  else lastAlertKey=msg.key;
+ }
+}
 
 // Crop selection (simple scoring)
 function recommend(){
@@ -188,22 +294,54 @@ function ask(){
  $("q").value="";$("log").scrollTop=1e6;
 }
 
-// Software simulator: same pump rule as the ESP32 code
+// Software simulator & demo scenarios: same pump rule as the ESP32 code
 let simPump=false;
-function sim(){
- simMode=true;
- const m=+$("sm").value,t=+$("st").value,c=CROPS[ci];
- $("sm_v").textContent=m;$("st_v").textContent=t;
- if(m<c.low)simPump=true;else if(m>c.high)simPump=false;
- S={moisture:m,temp:t,pump:simPump,crop:c.n.split(" ")[0]};
- $("m").textContent=m+"%";$("t").textContent=t+"°C";$("p").textContent=simPump?"ON":"OFF";
- $("status").textContent="Simulator active (syncing to Firebase)";
- render();
+function setScenBtn(btn){
+ document.querySelectorAll(".scen button").forEach(b=>b.classList.remove("on"));
+ if(btn)btn.classList.add("on");
+}
+function applySimState(m,t,h,pump,label){
+ simMode=true;simPump=pump;
+ const c=CROPS[ci];
+ $("sm").value=m;$("st").value=t;$("sh").value=h;
+ $("sm_v").textContent=m;$("st_v").textContent=t;$("sh_v").textContent=h;
+ S={moisture:m,temp:t,humidity:h,pump:pump,crop:c.n.split(" ")[0]};
+ $("m").textContent=m+"%";$("t").textContent=t+"°C";$("h").textContent=h+"%";$("p").textContent=pump?"ON":"OFF";
+ $("r").textContent=(rainOverride!=null?rainOverride:(W.rain!=null?W.rain:"--"))+"%";
+ $("status").textContent=label;
+ render();updateSavingsAndAlerts();
  fetch(DB+"/field1.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)}).catch(()=>{});
 }
-function stopSim(){simMode=false;$("status").textContent="Reconnecting to live ESP32…";refresh();}
+function sim(){
+ rainOverride=null;setScenBtn(null);
+ const m=+$("sm").value,t=+$("st").value,h=+$("sh").value,c=CROPS[ci];
+ if(m<c.low)simPump=true;else if(m>c.high)simPump=false;
+ applySimState(m,t,h,simPump,"Simulator active (syncing to Firebase)");
+}
+function runScenario(type,btn){
+ setScenBtn(btn);
+ const c=CROPS[ci];
+ if(type==="drought"){
+  rainOverride=5;
+  applySimState(Math.max(8,c.low-15),39,24,true,"Demo: Drought scenario");
+ }else if(type==="rain"){
+  rainOverride=85;
+  applySimState(Math.max(10,c.low-5),26,88,false,"Demo: Heavy Rain scenario (rain-aware skip)");
+ }else{
+  rainOverride=15;
+  applySimState(Math.round((c.low+c.high)/2),29,58,false,"Demo: Normal field conditions");
+ }
+}
+function stopSim(btn){
+ simMode=false;rainOverride=null;
+ setScenBtn(btn||$("liveBtn"));
+ $("r").textContent=(W.rain!=null?W.rain+"%":"--");
+ $("status").textContent="Reconnecting to live ESP32…";refresh();
+}
 
-guide();loadWeather();refresh();
+$("tg_tok").value=localStorage.getItem("ks_tg_tok")||"";
+$("tg_cid").value=localStorage.getItem("ks_tg_cid")||"";
+renderSavings();guide();loadWeather();refresh();
 setInterval(refresh,3000);setInterval(loadWeather,600000);
 </script>
 </body>

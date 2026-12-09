@@ -21,7 +21,7 @@ Crop crops[] = {
 int cropIndex = 0;
 bool pumpOn = false;
 
-void sendData(int moisture, float temp, Crop c) {
+void sendData(int moisture, float temp, float hum, Crop c) {
   WiFiClientSecure client;
   client.setInsecure();
   HTTPClient http;
@@ -29,6 +29,7 @@ void sendData(int moisture, float temp, Crop c) {
   http.addHeader("Content-Type", "application/json");
   String body = "{\"moisture\":" + String(moisture) +
                 ",\"temp\":" + String(temp, 1) +
+                ",\"humidity\":" + String(hum, 1) +
                 ",\"pump\":" + (pumpOn ? "true" : "false") +
                 ",\"crop\":\"" + c.name + "\"}";
   http.PUT(body);
@@ -61,7 +62,9 @@ void setup() {
 void loop() {
   int moisture = map(analogRead(MOIST_PIN), 0, 4095, 0, 100);
   float temp = dht.readTemperature();
+  float hum = dht.readHumidity();
   if (isnan(temp)) temp = 0;
+  if (isnan(hum)) hum = 0;
 
   bool online = (WiFi.status() == WL_CONNECTED);
   if (online) readCrop();
@@ -72,9 +75,9 @@ void loop() {
   else if (moisture > c.high) pumpOn = false;
   digitalWrite(RELAY_PIN, pumpOn ? HIGH : LOW);
 
-  if (online) sendData(moisture, temp, c);
+  if (online) sendData(moisture, temp, hum, c);
 
-  Serial.printf("%s | %d%% | %.1fC | Pump %s | %s\n", c.name, moisture,
-                temp, pumpOn ? "ON" : "OFF", online ? "online" : "offline");
+  Serial.printf("%s | %d%% | %.1fC | %.1f%%RH | Pump %s | %s\n", c.name, moisture,
+                temp, hum, pumpOn ? "ON" : "OFF", online ? "online" : "offline");
   delay(3000);
 }
