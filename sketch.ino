@@ -37,7 +37,8 @@ void sendData(int moisture, float temp, float hum, Crop c) {
                 ",\"humidity\":" + String(hum, 1) +
                 ",\"pump\":" + (pumpOn ? "true" : "false") +
                 ",\"crop\":\"" + c.name + "\"}";
-  http.PUT(body);
+  int code = http.PUT(body);
+  if (code <= 0 || code >= 400) Serial.printf("Firebase PUT error: %d\n", code);
   http.end();
 }
 
@@ -64,6 +65,8 @@ void setup() {
   WiFi.begin("Wokwi-GUEST", "", 6);
 }
 
+unsigned long loopCount = 0;
+
 void loop() {
   int moisture = map(analogRead(MOIST_PIN), 0, 4095, 0, 100);
   float temp = dht.readTemperature();
@@ -72,7 +75,8 @@ void loop() {
   if (isnan(hum)) hum = 0;
 
   bool online = (WiFi.status() == WL_CONNECTED);
-  if (online) readCrop();
+  if (online && (loopCount % 3 == 0)) readCrop();
+  loopCount++;
   Crop c = crops[cropIndex];
 
   // Core logic: works even with no internet
@@ -84,5 +88,5 @@ void loop() {
 
   Serial.printf("%s | %d%% | %.1fC | %.1f%%RH | Pump %s | %s\n", c.name, moisture,
                 temp, hum, pumpOn ? "ON" : "OFF", online ? "online" : "offline");
-  delay(3000);
+  delay(1500);
 }

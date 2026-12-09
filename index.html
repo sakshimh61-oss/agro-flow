@@ -518,7 +518,7 @@ function resumeLive(btn){
 $("tgTok").value = localStorage.getItem("agroflow_tg_tok") || "";
 $("tgCid").value = localStorage.getItem("agroflow_tg_cid") || "";
 renderSavings(); renderGuide(); loadWeather(); fetchLive();
-setInterval(fetchLive, 3000);
+setInterval(fetchLive, 2000);
 setInterval(loadWeather, 600000);
 </script>
 </body>
