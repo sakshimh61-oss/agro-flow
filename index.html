@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1f7a3e">
 <title>AgroFlow – Smart Irrigation &amp; Crop Advisor, Bidar</title>
 <style>
 :root{
@@ -56,6 +58,13 @@ button.ghost{border:1px solid var(--border);background:var(--bg);color:var(--ink
 .chat-log{max-height:260px;overflow-y:auto;padding:8px;background:var(--bg);border-radius:10px;margin-bottom:8px;font-size:14px}
 .chat-log div{margin-bottom:8px}
 .chat-me{text-align:right;font-weight:600;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--border);background:var(--bg);color:var(--ink);padding:5px 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}
+.ai-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.ai-bar select{flex:1;min-width:180px}
+.ai-bar button{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.prog{height:6px;background:#e3ebe1;border-radius:999px;overflow:hidden;margin:6px 0;display:none}
+.prog-fill{height:100%;background:var(--accent);width:0%;transition:width .2s}
 small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
 </style>
@@ -189,12 +198,31 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
   <!-- ADVISOR CHAT TAB -->
   <section class="panel" id="tab-ask">
     <div class="card">
-      <h2>Field Advisor Chat</h2>
+      <h2>Offline AI Field Advisor</h2>
+      <div class="ai-bar">
+        <select id="aiEngine" onchange="onEngineChange()">
+          <option value="webllm">Browser AI (WebLLM · Offline after 1st load)</option>
+          <option value="ollama">Local Ollama (localhost:11434 · Offline)</option>
+          <option value="rules">Built-in Fast Rules (Always Offline)</option>
+        </select>
+        <button id="aiLoadBtn" onclick="initWebLLM()">Load AI Model</button>
+      </div>
+      <div id="ollamaCfg" style="display:none;margin-bottom:8px">
+        <input id="ollamaModel" value="llama3.2" placeholder="Ollama model name (e.g. llama3.2, qwen2.5)">
+      </div>
+      <div class="prog" id="aiProg"><div class="prog-fill" id="aiProgFill"></div></div>
+      <small class="note" id="aiStatus" style="margin-bottom:8px">Click "Load AI Model" once (~300MB cached in browser for offline use), or ask now using built-in rules.</small>
+      <div class="chips">
+        <button class="chip" onclick="quickAsk('Should I water my crop now?')">Should I water now?</button>
+        <button class="chip" onclick="quickAsk('Can I spray fertilizer today?')">Can I spray today?</button>
+        <button class="chip" onclick="quickAsk('How much water and power have I saved?')">Water &amp; power saved?</button>
+        <button class="chip" onclick="quickAsk('What is the best crop for black soil in Kharif?')">Best Kharif crop?</button>
+      </div>
       <div class="chat-log" id="chatLog">
-        <div>Ask about watering, rain, spraying, fertilizer, or any of the 8 crops.</div>
+        <div>Ask about watering, rain, spraying, fertilizer, savings, or any of the 8 Bidar crops.</div>
       </div>
       <input id="chatIn" placeholder="Type your question…" onkeydown="if(event.key==='Enter')askAdvisor()">
-      <button class="primary" onclick="askAdvisor()">Ask Advisor</button>
+      <button class="primary" id="askBtn" onclick="askAdvisor()">Ask Advisor</button>
     </div>
   </section>
 
@@ -242,9 +270,10 @@ const TAB_LIST = [
   ["guide","Guide"],["ask","Advisor"],["sim","Simulator"]
 ];
 
-let ci = 0, state = {}, weather = {rain:null, tmax:null, days:[]};
+let ci = 0, state = JSON.parse(localStorage.getItem("agroflow_last_state") || "{}"), weather = JSON.parse(localStorage.getItem("agroflow_last_weather") || '{"rain":null,"tmax":null,"days":[]}');
 let simMode = false, rainOverride = null, cropLockUntil = 0, lastKey = "";
 let sav = JSON.parse(localStorage.getItem("agroflow_sav") || '{"l":0,"k":0,"c":0}');
+let mlcEngine = null, mlcLoading = false;
 
 const $ = id => document.getElementById(id);
 
@@ -380,6 +409,7 @@ async function fetchLive(){
       $("syncNote").textContent = "Firebase connected, waiting for Wokwi ESP32 data.";
     } else {
       state = d;
+      localStorage.setItem("agroflow_last_state", JSON.stringify(d));
       if (Date.now() > cropLockUntil && d.crop) {
         const idx = CROPS.findIndex(c => c.n.toLowerCase().startsWith(d.crop.toLowerCase()));
         if (idx >= 0 && idx !== ci) { ci = idx; $("cropSel").value = ci; renderGuide(); }
@@ -389,8 +419,10 @@ async function fetchLive(){
       processSavingsAndAlerts();
     }
   } catch(e) {
-    setModePill("Offline / Error", true);
-    $("syncNote").textContent = "Database error: " + e.message;
+    setModePill("Offline (Cached)", true);
+    $("syncNote").textContent = state.moisture != null
+      ? "Offline mode: showing last cached reading (or use Demo/Simulator)."
+      : "Offline mode: use Demo Scenarios or Simulator tab.";
   }
   renderDashboard();
 }
@@ -414,13 +446,19 @@ async function loadWeather(){
     weather.rain = daily.precipitation_probability_max[0];
     weather.tmax = daily.temperature_2m_max[0];
     weather.days = daily.time.map((t,i) => ({date:t, rain:daily.precipitation_probability_max[i], tmax:daily.temperature_2m_max[i]}));
-    $("weatherList").innerHTML = weather.days.map(x =>
-      `<div class="row"><span>${x.date}</span><b>Rain ${x.rain}% · High ${x.tmax}°C</b></div>`
-    ).join("") + `<p style="margin-top:10px;font-size:13px;color:var(--muted)">${weatherTips().join(" ")}</p>`;
+    localStorage.setItem("agroflow_last_weather", JSON.stringify(weather));
+    renderWeather();
   } catch(e) {
-    $("weatherList").textContent = "Weather forecast unavailable.";
+    if (weather.days && weather.days.length) renderWeather();
+    else $("weatherList").textContent = "Weather forecast unavailable offline.";
   }
   renderDashboard();
+}
+function renderWeather(){
+  if (!weather.days || !weather.days.length) return;
+  $("weatherList").innerHTML = weather.days.map(x =>
+    `<div class="row"><span>${x.date}</span><b>Rain ${x.rain}% · High ${x.tmax}°C</b></div>`
+  ).join("") + `<p style="margin-top:10px;font-size:13px;color:var(--muted)">${weatherTips().join(" ")}</p>`;
 }
 
 function weatherTips(){
@@ -456,19 +494,121 @@ function renderGuide(){
   $("guideBody").innerHTML = "<ul style='padding-left:18px;font-size:14px'>" + c.guide.map(g => `<li style='margin:6px 0'>${g}</li>`).join("") + "</ul>";
 }
 
-function askAdvisor(){
+function onEngineChange(){
+  const eng = $("aiEngine").value;
+  $("aiLoadBtn").style.display = eng === "webllm" ? "inline-block" : "none";
+  $("ollamaCfg").style.display = eng === "ollama" ? "block" : "none";
+  if (eng === "rules") $("aiStatus").textContent = "Using built-in offline rule engine (instant, 0 MB download).";
+  else if (eng === "ollama") $("aiStatus").textContent = "Connects to local Ollama on http://localhost:11434 (requires OLLAMA_ORIGINS=*).";
+  else $("aiStatus").textContent = mlcEngine ? "Offline Browser AI model ready." : "Click 'Load AI Model' once to cache an offline LLM in your browser.";
+}
+
+async function initWebLLM(){
+  if (mlcEngine || mlcLoading) return;
+  if (!navigator.gpu) {
+    $("aiStatus").textContent = "WebGPU not supported in this browser — using built-in offline rules or Ollama.";
+    return;
+  }
+  mlcLoading = true;
+  $("aiLoadBtn").disabled = true;
+  $("aiProg").style.display = "block";
+  $("aiStatus").textContent = "Loading WebLLM engine…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    const list = webllm.prebuiltAppConfig.model_list;
+    const picked = list.find(m => /SmolLM2-360M-Instruct.*q4f16_1/i.test(m.model_id))
+      || list.find(m => /Qwen2\.5-0\.5B-Instruct.*q4f16_1/i.test(m.model_id))
+      || list.find(m => /Llama-3\.2-1B-Instruct.*q4f16_1/i.test(m.model_id))
+      || list[0];
+    $("aiStatus").textContent = `Downloading & caching ${picked.model_id} for offline use…`;
+    mlcEngine = await webllm.CreateMLCEngine(picked.model_id, {
+      initProgressCallback: p => {
+        $("aiProgFill").style.width = Math.round((p.progress || 0) * 100) + "%";
+        $("aiStatus").textContent = p.text || "Preparing model…";
+      }
+    });
+    $("aiStatus").textContent = `Offline AI ready (${picked.model_id}). Works without internet now!`;
+    $("aiLoadBtn").textContent = "Model Ready";
+  } catch(e) {
+    $("aiStatus").textContent = "Could not load WebLLM (" + e.message + "). Using built-in offline rules.";
+    $("aiLoadBtn").disabled = false;
+  }
+  mlcLoading = false;
+}
+
+function buildFieldContext(){
+  const c = CROPS[ci], adv = getAdvice();
+  return `You are AgroFlow, a concise agriculture advisor for Bidar, Karnataka farmers.
+Active Crop: ${c.n} (${c.kn}), target soil moisture ${c.low}%-${c.high}%.
+Live Field Data: Moisture=${state.moisture ?? "unknown"}%, Temp=${state.temp ?? "unknown"}C, Humidity=${state.humidity ?? "unknown"}%, Pump=${state.pump ? "ON" : "OFF"}, RainChance=${getRain()}%.
+Current Verdict: ${adv.title} (${adv.why}).
+Savings so far: ${sav.l} L water, ${sav.k.toFixed(1)} kWh power, ${sav.c} cycles skipped.
+Reply in 2-4 practical sentences.`;
+}
+
+function ruleAnswer(q){
+  const l = q.toLowerCase(), adv = getAdvice(), c = CROPS[ci];
+  const matchedCrop = CROPS.find(x => l.includes(x.n.split(" ")[0].toLowerCase()) || l.includes(x.kn));
+  if (matchedCrop) {
+    return `${matchedCrop.n} (${matchedCrop.kn}): target moisture ${matchedCrop.low}%–${matchedCrop.high}%. ${matchedCrop.guide.slice(0,2).join(" ")}`;
+  }
+  if (/save|saving|water saved|electric|power|kwh|litre/.test(l)) {
+    return `You have saved ${sav.l.toLocaleString()} L of water and ${sav.k.toFixed(1)} kWh of electricity across ${sav.c} skipped irrigation cycles.`;
+  }
+  if (/water|irrigat|pump|moist|dry|wet/.test(l)) return `${adv.title}. ${adv.why}`;
+  if (/rain|weather|forecast|heat|hot|temp|humid/.test(l)) return weatherTips().join(" ");
+  if (/spray|fertil|pesticide/.test(l)) return getRain() >= 60 ? "Skip spraying/fertilizer — rain is likely." : "Good conditions for spraying early morning or evening.";
+  if (/crop|grow|plant|sow|black soil|red soil|kharif|rabi/.test(l)) {
+    const kharif = CROPS.filter(x => x.season.includes("kharif")).map(x => x.n).join(", ");
+    return `Active crop is ${c.n}. Kharif options include: ${kharif}. Open Crop Finder to score by soil and water.`;
+  }
+  return `For ${c.n}: ${adv.title}. (${adv.why}) Ask about watering, spraying, savings, or any of the 8 Bidar crops.`;
+}
+
+function quickAsk(text){ $("chatIn").value = text; askAdvisor(); }
+
+async function askAdvisor(){
   const q = $("chatIn").value.trim();
   if (!q) return;
-  const l = q.toLowerCase(), adv = getAdvice(), c = CROPS[ci];
-  let ans;
-  if (/water|irrigat|pump|moist/.test(l)) ans = `${adv.title}. ${adv.why}`;
-  else if (/rain|weather|forecast|heat|hot/.test(l)) ans = weatherTips().join(" ");
-  else if (/spray|fertil|pesticide/.test(l)) ans = getRain() >= 60 ? "Skip spraying/fertilizer — rain is likely." : "Good conditions for spraying early morning or evening.";
-  else if (/crop|grow|plant|sow/.test(l)) ans = `Use the Crop Finder tab to compare all 8 Bidar crops. Active crop: ${c.n}.`;
-  else ans = `For ${c.n}: ${adv.title}. Ask about watering, weather, spraying, or crop choice.`;
-
-  $("chatLog").innerHTML += `<div class="chat-me">${q.replace(/</g,"&lt;")}</div><div>${ans}</div>`;
+  $("chatLog").innerHTML += `<div class="chat-me">${q.replace(/</g,"&lt;")}</div>`;
   $("chatIn").value = "";
+  const replyEl = document.createElement("div");
+  replyEl.textContent = "Thinking…";
+  $("chatLog").appendChild(replyEl);
+  $("chatLog").scrollTop = 1e6;
+
+  const eng = $("aiEngine").value;
+  try {
+    if (eng === "webllm" && mlcEngine) {
+      const out = await mlcEngine.chat.completions.create({
+        messages: [{role:"system", content: buildFieldContext()}, {role:"user", content: q}],
+        max_tokens: 180, temperature: 0.4
+      });
+      replyEl.textContent = out.choices[0].message.content.trim();
+      $("chatLog").scrollTop = 1e6;
+      return;
+    }
+    if (eng === "ollama") {
+      const model = $("ollamaModel").value.trim() || "llama3.2";
+      const r = await fetch("http://localhost:11434/api/chat", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          model, stream: false,
+          messages: [{role:"system", content: buildFieldContext()}, {role:"user", content: q}]
+        })
+      });
+      if (!r.ok) throw new Error("Ollama HTTP " + r.status);
+      const data = await r.json();
+      replyEl.textContent = (data.message && data.message.content) ? data.message.content.trim() : ruleAnswer(q);
+      $("chatLog").scrollTop = 1e6;
+      return;
+    }
+  } catch(e) {
+    replyEl.textContent = ruleAnswer(q) + " [Offline fallback]";
+    $("chatLog").scrollTop = 1e6;
+    return;
+  }
+  replyEl.textContent = ruleAnswer(q);
   $("chatLog").scrollTop = 1e6;
 }
 
@@ -515,9 +655,10 @@ function resumeLive(btn){
   fetchLive();
 }
 
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 $("tgTok").value = localStorage.getItem("agroflow_tg_tok") || "";
 $("tgCid").value = localStorage.getItem("agroflow_tg_cid") || "";
-renderSavings(); renderGuide(); loadWeather(); fetchLive();
+renderSavings(); renderGuide(); renderWeather(); loadWeather(); fetchLive();
 setInterval(fetchLive, 2000);
 setInterval(loadWeather, 600000);
 </script>
