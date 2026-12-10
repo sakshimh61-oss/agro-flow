@@ -1,98 +1,20 @@
 {
-  "location": "Bidar, Karnataka",
+  "state": "Karnataka",
   "database": "https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app",
   "endpoints": {
     "sensorData": "/field1.json",
     "cropControl": "/control/cropIndex.json"
   },
   "crops": [
-    {
-      "index": 0,
-      "id": "tur",
-      "name": "Tur (Pigeon Pea)",
-      "kannada": "ತೊಗರಿ",
-      "low": 30,
-      "high": 50,
-      "season": ["kharif"],
-      "soil": ["black", "red"],
-      "waterNeed": 1
-    },
-    {
-      "index": 1,
-      "id": "jowar",
-      "name": "Jowar (Sorghum)",
-      "kannada": "ಜೋಳ",
-      "low": 25,
-      "high": 45,
-      "season": ["kharif", "rabi"],
-      "soil": ["black", "red"],
-      "waterNeed": 1
-    },
-    {
-      "index": 2,
-      "id": "chickpea",
-      "name": "Chickpea (Bengal Gram)",
-      "kannada": "ಕಡಲೆ",
-      "low": 25,
-      "high": 40,
-      "season": ["rabi"],
-      "soil": ["black"],
-      "waterNeed": 1
-    },
-    {
-      "index": 3,
-      "id": "sugarcane",
-      "name": "Sugarcane",
-      "kannada": "ಕಬ್ಬು",
-      "low": 50,
-      "high": 75,
-      "season": ["kharif", "rabi"],
-      "soil": ["black", "red"],
-      "waterNeed": 3
-    },
-    {
-      "index": 4,
-      "id": "soybean",
-      "name": "Soybean",
-      "kannada": "ಸೋಯಾಬೀನ್",
-      "low": 35,
-      "high": 55,
-      "season": ["kharif"],
-      "soil": ["black"],
-      "waterNeed": 2
-    },
-    {
-      "index": 5,
-      "id": "green-gram",
-      "name": "Green Gram (Moong)",
-      "kannada": "ಹೆಸರುಕಾಳು",
-      "low": 30,
-      "high": 48,
-      "season": ["kharif"],
-      "soil": ["black", "red"],
-      "waterNeed": 1
-    },
-    {
-      "index": 6,
-      "id": "sunflower",
-      "name": "Sunflower",
-      "kannada": "ಸೂರ್ಯಕಾಂತಿ",
-      "low": 30,
-      "high": 50,
-      "season": ["kharif", "rabi"],
-      "soil": ["black", "red"],
-      "waterNeed": 2
-    },
-    {
-      "index": 7,
-      "id": "maize",
-      "name": "Maize (Corn)",
-      "kannada": "ಮೆಕ್ಕೆಜೋಳ",
-      "low": 40,
-      "high": 65,
-      "season": ["kharif", "rabi"],
-      "soil": ["black", "red"],
-      "waterNeed": 2
-    }
+    {"index":0,"id":"tur","name":"Tur (Pigeon Pea)","kannada":"ತೊಗರಿ","low":30,"high":50,"season":["kharif"],"soil":["black","red"],"waterNeed":1},
+    {"index":1,"id":"jowar","name":"Jowar (Sorghum)","kannada":"ಜೋಳ","low":25,"high":45,"season":["kharif","rabi"],"soil":["black","red"],"waterNeed":1},
+    {"index":2,"id":"chickpea","name":"Chickpea","kannada":"ಕಡಲೆ","low":25,"high":40,"season":["rabi"],"soil":["black"],"waterNeed":1},
+    {"index":3,"id":"sugarcane","name":"Sugarcane","kannada":"ಕಬ್ಬು","low":50,"high":75,"season":["kharif","rabi"],"soil":["black","red","alluvial"],"waterNeed":3},
+    {"index":4,"id":"soybean","name":"Soybean","kannada":"ಸೋಯಾಬೀನ್","low":35,"high":55,"season":["kharif"],"soil":["black"],"waterNeed":2},
+    {"index":5,"id":"green-gram","name":"Green Gram (Moong)","kannada":"ಹೆಸರುಕಾಳು","low":30,"high":48,"season":["kharif"],"soil":["black","red"],"waterNeed":1},
+    {"index":6,"id":"sunflower","name":"Sunflower","kannada":"ಸೂರ್ಯಕಾಂತಿ","low":30,"high":50,"season":["kharif","rabi"],"soil":["black","red"],"waterNeed":2},
+    {"index":7,"id":"maize","name":"Maize (Corn)","kannada":"ಮೆಕ್ಕೆಜೋಳ","low":40,"high":65,"season":["kharif","rabi"],"soil":["black","red","alluvial"],"waterNeed":2},
+    {"index":8,"id":"ragi","name":"Ragi (Finger Millet)","kannada":"ರಾಗಿ","low":30,"high":55,"season":["kharif","rabi"],"soil":["red","laterite"],"waterNeed":1},
+    {"index":9,"id":"paddy","name":"Paddy (Rice)","kannada":"ಭತ್ತ","low":60,"high":85,"season":["kharif","rabi"],"soil":["alluvial","laterite","red"],"waterNeed":3}
   ]
 }

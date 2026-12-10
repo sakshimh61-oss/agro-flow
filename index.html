@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1f7a3e">
-<title>AgroFlow – Smart Irrigation &amp; Crop Advisor, Bidar</title>
+<title>AgroFlow – Karnataka Smart Irrigation &amp; Crop Advisor</title>
 <style>
 :root{
   --bg:#f4f7f2;--surface:#ffffff;--ink:#142318;--muted:#5b6d60;
@@ -14,10 +14,12 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-.wrap{max-width:720px;margin:0 auto;padding:16px 14px 56px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-header h1{font-size:22px;font-weight:800;letter-spacing:-0.02em}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+header h1{font-size:21px;font-weight:800;letter-spacing:-0.02em}
 header p{font-size:13px;color:var(--muted)}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang-btn{border:1px solid var(--accent);background:var(--surface);color:var(--accent);padding:5px 11px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid #c5e3cd}
 .pill.demo{background:var(--warn-soft);color:var(--warn);border-color:#f5d5a7}
 nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
@@ -26,10 +28,12 @@ nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)
 .panel{display:none}.panel.active{display:block}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .card h2{font-size:15px;font-weight:700;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:540px){.grid2{grid-template-columns:1fr}}
 .verdict-box{padding:14px;border-radius:10px;background:var(--accent-soft);border-left:5px solid var(--accent)}
 .verdict-box.skip{background:var(--warn-soft);border-left-color:var(--warn)}
 .verdict-box.water{background:var(--danger-soft);border-left-color:var(--danger)}
-.verdict-title{font-size:21px;font-weight:800}
+.verdict-title{font-size:20px;font-weight:800}
 .verdict-why{font-size:13px;color:var(--muted);margin-top:4px}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
 .metric{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px}
@@ -40,6 +44,12 @@ nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)
 .gauge{position:relative;height:10px;background:#e3ebe1;border-radius:999px;overflow:hidden}
 .gauge-zone{position:absolute;top:0;bottom:0;background:rgba(31,122,62,.22)}
 .gauge-fill{position:relative;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.rec-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+.rec-card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.rec-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);width:fit-content}
+.rec-title{font-size:14px;font-weight:700}
+.rec-desc{font-size:12px;color:var(--muted)}
+.rec-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink)}
 .scen-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:500px){.scen-grid{grid-template-columns:repeat(2,1fr)}}
 .scen-btn{border:1px solid var(--border);background:var(--bg);color:var(--ink);padding:9px 8px;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -49,10 +59,10 @@ nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)
 .sav-box b{display:block;font-size:18px;color:var(--accent)}
 .sav-box span{font-size:11px;color:var(--muted)}
 .alert-line{background:var(--bg);border-left:4px solid var(--accent);padding:9px 11px;border-radius:6px;font-size:13px;margin-bottom:6px}
-label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:6px 0 4px}
 select,input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;background:#fff}
 button.primary{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-button.ghost{border:1px solid var(--border);background:var(--bg);color:var(--ink);padding:6px 10px;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}
+button.ghost{border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 10px;border-radius:8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
 .row:last-child{border:0}
 .chat-log{max-height:260px;overflow-y:auto;padding:8px;background:var(--bg);border-radius:10px;margin-bottom:8px;font-size:14px}
@@ -73,19 +83,31 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
 <div class="wrap">
   <header>
     <div>
-      <h1>AgroFlow · Bidar</h1>
-      <p>Smart Irrigation, Weather &amp; Crop Advisor</p>
+      <h1 id="hdrTitle">AgroFlow · Karnataka</h1>
+      <p id="hdrSub">Smart Irrigation &amp; Crop Advisor</p>
     </div>
-    <span class="pill" id="modePill">Connecting…</span>
+    <div class="hdr-right">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">ಕನ್ನಡ / EN</button>
+      <span class="pill" id="modePill">Connecting…</span>
+    </div>
   </header>
 
   <nav id="tabs"></nav>
 
-  <!-- HOME TAB -->
+  <!-- DASHBOARD -->
   <section class="panel active" id="tab-home">
     <div class="card">
-      <label for="cropSel">Active Crop (syncs with ESP32)</label>
-      <select id="cropSel" onchange="selectCrop(this.value)"></select>
+      <div class="grid2">
+        <div>
+          <label for="distSel" id="lblDist">Karnataka District</label>
+          <select id="distSel" onchange="selectDistrict(this.value)"></select>
+          <small class="note" id="distSoilNote">Soil: --</small>
+        </div>
+        <div>
+          <label for="cropSel" id="lblCrop">Active Crop (syncs with ESP32)</label>
+          <select id="cropSel" onchange="selectCrop(this.value)"></select>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -95,18 +117,18 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
       </div>
 
       <div class="metrics">
-        <div class="metric"><span>Soil Moisture</span><b id="valMoist">--</b></div>
-        <div class="metric"><span>Temperature</span><b id="valTemp">--</b></div>
-        <div class="metric"><span>Humidity</span><b id="valHum">--</b></div>
-        <div class="metric"><span>Pump Relay</span><b id="valPump">--</b></div>
-        <div class="metric"><span>Rain Chance</span><b id="valRain">--</b></div>
+        <div class="metric"><span id="lblMoist">Soil Moisture</span><b id="valMoist">--</b></div>
+        <div class="metric"><span id="lblTemp">Temperature</span><b id="valTemp">--</b></div>
+        <div class="metric"><span id="lblHum">Humidity</span><b id="valHum">--</b></div>
+        <div class="metric"><span id="lblPump">Pump Relay</span><b id="valPump">--</b></div>
+        <div class="metric"><span id="lblRain">Rain Chance</span><b id="valRain">--</b></div>
       </div>
 
       <div class="gauge-wrap">
         <div class="gauge-label">
-          <span>0% (Dry)</span>
+          <span>0%</span>
           <span id="targetRange">Target: --</span>
-          <span>100% (Wet)</span>
+          <span>100%</span>
         </div>
         <div class="gauge">
           <div class="gauge-zone" id="gaugeZone"></div>
@@ -116,35 +138,40 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
       <small class="note" id="syncNote">Connecting to Firebase RTDB…</small>
     </div>
 
+    <!-- AMAZON/FLIPKART STYLE AI RECOMMENDATIONS -->
     <div class="card">
-      <h2>Demo Scenarios &amp; Live Mode</h2>
+      <h2 id="lblRecTitle">AI Recommendations for Your Crop</h2>
+      <div class="rec-strip" id="recStrip"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="lblScenTitle">Demo Scenarios &amp; Live Mode</h2>
       <div class="scen-grid">
-        <button class="scen-btn" onclick="runScenario('drought',this)">☀️ Drought</button>
-        <button class="scen-btn" onclick="runScenario('rain',this)">🌧️ Heavy Rain</button>
-        <button class="scen-btn" onclick="runScenario('normal',this)">🌿 Normal</button>
+        <button class="scen-btn" id="bDrought" onclick="runScenario('drought',this)">☀️ Drought</button>
+        <button class="scen-btn" id="bRain" onclick="runScenario('rain',this)">🌧️ Heavy Rain</button>
+        <button class="scen-btn" id="bNormal" onclick="runScenario('normal',this)">🌿 Normal</button>
         <button class="scen-btn active" id="btnLive" onclick="resumeLive(this)">📡 Live ESP32</button>
       </div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0">Savings vs Fixed Schedule</h2>
-        <button class="ghost" onclick="resetSavings()">Reset</button>
+        <h2 style="margin:0" id="lblSavTitle">Savings vs Fixed Schedule</h2>
+        <button class="ghost" onclick="resetSavings()" id="bReset">Reset</button>
       </div>
       <div class="sav-grid">
-        <div class="sav-box"><b id="savL">0 L</b><span>Water Saved</span></div>
-        <div class="sav-box"><b id="savKwh">0.0 kWh</b><span>Power Saved</span></div>
-        <div class="sav-box"><b id="savCycles">0</b><span>Cycles Skipped</span></div>
+        <div class="sav-box"><b id="savL">0 L</b><span id="lblSavW">Water Saved</span></div>
+        <div class="sav-box"><b id="savKwh">0.0 kWh</b><span id="lblSavP">Power Saved</span></div>
+        <div class="sav-box"><b id="savCycles">0</b><span id="lblSavC">Cycles Skipped</span></div>
       </div>
-      <small class="note">Compares sensor + rain-aware control against a fixed daily schedule (2,000 L &amp; 1.5 kWh per cycle).</small>
     </div>
 
     <div class="card">
-      <h2>Telegram Alert Preview (English &amp; ಕನ್ನಡ)</h2>
+      <h2 id="lblTgTitle">Telegram Alert Preview (English &amp; ಕನ್ನಡ)</h2>
       <div class="alert-line" id="tgEn">Waiting for field status…</div>
       <div class="alert-line" id="tgKn">ಕ್ಷೇತ್ರದ ಸ್ಥಿತಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</div>
       <details>
-        <summary>Optional: Connect real Telegram Bot</summary>
+        <summary id="lblTgOpt">Optional: Connect real Telegram Bot</summary>
         <input id="tgTok" placeholder="Bot Token (from @BotFather)" onchange="saveTg()">
         <input id="tgCid" placeholder="Chat ID" onchange="saveTg()">
         <button class="primary" onclick="sendTelegram(true)">Send Test Alert</button>
@@ -153,52 +180,54 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
     </div>
   </section>
 
-  <!-- CROP SELECTOR TAB -->
+  <!-- CROP FINDER -->
   <section class="panel" id="tab-crops">
     <div class="card">
-      <h2>Find Best Crop for Your Bidar Field</h2>
-      <label for="fSeason">Season</label>
+      <h2 id="lblFinderTitle">Find Best Crop for Your District &amp; Soil</h2>
+      <label for="fSeason" id="lblSeason">Season</label>
       <select id="fSeason">
-        <option value="kharif">Kharif (Monsoon)</option>
-        <option value="rabi">Rabi (Winter)</option>
+        <option value="kharif">Kharif (Monsoon / ಮುಂಗಾರು)</option>
+        <option value="rabi">Rabi (Winter / ಹಿಂಗಾರು)</option>
       </select>
-      <label for="fSoil">Soil Type</label>
+      <label for="fSoil" id="lblSoil">Soil Type</label>
       <select id="fSoil">
-        <option value="black">Black Soil</option>
-        <option value="red">Red Soil</option>
+        <option value="black">Black Soil (ಕಪ್ಪು ಮಣ್ಣು)</option>
+        <option value="red">Red Soil (ಕೆಂಪು ಮಣ್ಣು)</option>
+        <option value="laterite">Laterite Soil (ಲ್ಯಾಟರೈಟ್ ಮಣ್ಣು)</option>
+        <option value="alluvial">Alluvial / Coastal (ಮೆಕ್ಕಲು ಮಣ್ಣು)</option>
       </select>
-      <label for="fWater">Water Availability</label>
+      <label for="fWater" id="lblWater">Water Availability</label>
       <select id="fWater">
-        <option value="1">Low (Rain-fed)</option>
-        <option value="2">Medium</option>
+        <option value="1">Low (Rain-fed / ಮಳೆ ಆಧಾರಿತ)</option>
+        <option value="2">Medium (ಮಧ್ಯಮ)</option>
         <option value="3">High (Borewell / Canal)</option>
       </select>
-      <button class="primary" onclick="recommendCrops()">Recommend Crops</button>
+      <button class="primary" id="bFind" onclick="recommendCrops()">Recommend Crops</button>
     </div>
     <div id="cropResults"></div>
   </section>
 
-  <!-- WEATHER TAB -->
+  <!-- WEATHER -->
   <section class="panel" id="tab-weather">
     <div class="card">
-      <h2>Bidar 3-Day Forecast (Open-Meteo)</h2>
+      <h2 id="weatherTitle">3-Day Forecast (Open-Meteo)</h2>
       <div id="weatherList">Loading forecast…</div>
     </div>
   </section>
 
-  <!-- GUIDANCE TAB -->
+  <!-- GUIDE -->
   <section class="panel" id="tab-guide">
     <div class="card">
       <h2 id="guideTitle">Cultivation Guide</h2>
       <div id="guideBody"></div>
-      <small class="note">General guidance only. Verify local practices with Krishi Vigyan Kendra, Bidar.</small>
+      <small class="note" id="guideNote">General guidance only. Confirm with your nearest Krishi Vigyan Kendra (KVK).</small>
     </div>
   </section>
 
-  <!-- ADVISOR CHAT TAB -->
+  <!-- OFFLINE AI ADVISOR -->
   <section class="panel" id="tab-ask">
     <div class="card">
-      <h2>Offline AI Field Advisor</h2>
+      <h2 id="lblAiTitle">Offline AI Field Advisor</h2>
       <div class="ai-bar">
         <select id="aiEngine" onchange="onEngineChange()">
           <option value="webllm">Browser AI (WebLLM · Offline after 1st load)</option>
@@ -212,32 +241,27 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
       </div>
       <div class="prog" id="aiProg"><div class="prog-fill" id="aiProgFill"></div></div>
       <small class="note" id="aiStatus" style="margin-bottom:8px">Click "Load AI Model" once (~300MB cached in browser for offline use), or ask now using built-in rules.</small>
-      <div class="chips">
-        <button class="chip" onclick="quickAsk('Should I water my crop now?')">Should I water now?</button>
-        <button class="chip" onclick="quickAsk('Can I spray fertilizer today?')">Can I spray today?</button>
-        <button class="chip" onclick="quickAsk('How much water and power have I saved?')">Water &amp; power saved?</button>
-        <button class="chip" onclick="quickAsk('What is the best crop for black soil in Kharif?')">Best Kharif crop?</button>
-      </div>
+      <div class="chips" id="aiChips"></div>
       <div class="chat-log" id="chatLog">
-        <div>Ask about watering, rain, spraying, fertilizer, savings, or any of the 8 Bidar crops.</div>
+        <div id="chatWelcome">Ask about watering, rain, spraying, fertilizer, recommendations, or any Karnataka crop.</div>
       </div>
       <input id="chatIn" placeholder="Type your question…" onkeydown="if(event.key==='Enter')askAdvisor()">
       <button class="primary" id="askBtn" onclick="askAdvisor()">Ask Advisor</button>
     </div>
   </section>
 
-  <!-- SIMULATOR TAB -->
+  <!-- SIMULATOR -->
   <section class="panel" id="tab-sim">
     <div class="card">
-      <h2>Virtual Field Simulator (No Hardware Needed)</h2>
-      <label>Soil Moisture: <b id="sMoistV">40</b>%</label>
+      <h2 id="lblSimTitle">Virtual Field Simulator (No Hardware Needed)</h2>
+      <label><span id="lblSMoist">Soil Moisture</span>: <b id="sMoistV">40</b>%</label>
       <input type="range" id="sMoist" min="0" max="100" value="40" oninput="runSim()">
-      <label>Temperature: <b id="sTempV">30</b>°C</label>
+      <label><span id="lblSTemp">Temperature</span>: <b id="sTempV">30</b>°C</label>
       <input type="range" id="sTemp" min="15" max="45" value="30" oninput="runSim()">
-      <label>Humidity: <b id="sHumV">55</b>%</label>
+      <label><span id="lblSHum">Humidity</span>: <b id="sHumV">55</b>%</label>
       <input type="range" id="sHum" min="20" max="95" value="55" oninput="runSim()">
-      <small class="note">Uses the same hysteresis rule as the ESP32 firmware and syncs readings to Firebase.</small>
-      <button class="primary" onclick="resumeLive()">Return to Live ESP32 Data</button>
+      <small class="note" id="lblSimNote">Uses the same hysteresis rule as the ESP32 firmware and syncs readings to Firebase.</small>
+      <button class="primary" id="bBackLive" onclick="resumeLive()">Return to Live ESP32 Data</button>
     </div>
   </section>
 </div>
@@ -245,47 +269,205 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
 <script>
 const DB = "https://krishi-salahe-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-// Must match sketch.ino crops[] order (0..7)
+// All 31 Districts of Karnataka with primary soil type & coordinates
+const DISTRICTS = [
+  {en:"Bagalkot", kn:"ಬಾಗಲಕೋಟೆ", soil:"black", lat:16.18, lon:75.70},
+  {en:"Ballari", kn:"ಬಳ್ಳಾರಿ", soil:"black", lat:15.14, lon:76.92},
+  {en:"Belagavi", kn:"ಬೆಳಗಾವಿ", soil:"black", lat:15.85, lon:74.50},
+  {en:"Bengaluru Rural", kn:"ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ", soil:"red", lat:13.28, lon:77.54},
+  {en:"Bengaluru Urban", kn:"ಬೆಂಗಳೂರು ನಗರ", soil:"red", lat:12.97, lon:77.59},
+  {en:"Bidar", kn:"ಬೀದರ್", soil:"black", lat:17.91, lon:77.53},
+  {en:"Chamarajanagar", kn:"ಚಾಮರಾಜನಗರ", soil:"red", lat:11.92, lon:76.94},
+  {en:"Chikkaballapur", kn:"ಚಿಕ್ಕಬಳ್ಳಾಪುರ", soil:"red", lat:13.43, lon:77.73},
+  {en:"Chikkamagaluru", kn:"ಚಿಕ್ಕಮಗಳೂರು", soil:"laterite", lat:13.32, lon:75.77},
+  {en:"Chitradurga", kn:"ಚಿತ್ರದುರ್ಗ", soil:"red", lat:14.23, lon:76.40},
+  {en:"Dakshina Kannada", kn:"ದಕ್ಷಿಣ ಕನ್ನಡ", soil:"laterite", lat:12.91, lon:74.85},
+  {en:"Davanagere", kn:"ದಾವಣಗೆರೆ", soil:"red", lat:14.46, lon:75.92},
+  {en:"Dharwad", kn:"ಧಾರವಾಡ", soil:"black", lat:15.46, lon:75.01},
+  {en:"Gadag", kn:"ಗದಗ", soil:"black", lat:15.43, lon:75.63},
+  {en:"Hassan", kn:"ಹಾಸನ", soil:"red", lat:13.00, lon:76.10},
+  {en:"Haveri", kn:"ಹಾವೇರಿ", soil:"black", lat:14.79, lon:75.40},
+  {en:"Kalaburagi", kn:"ಕಲಬುರಗಿ", soil:"black", lat:17.33, lon:76.83},
+  {en:"Kodagu", kn:"ಕೊಡಗು", soil:"laterite", lat:12.42, lon:75.74},
+  {en:"Kolar", kn:"ಕೋಲಾರ", soil:"red", lat:13.14, lon:78.13},
+  {en:"Koppal", kn:"ಕೊಪ್ಪಳ", soil:"black", lat:15.35, lon:76.15},
+  {en:"Mandya", kn:"ಮಂಡ್ಯ", soil:"alluvial", lat:12.52, lon:76.90},
+  {en:"Mysuru", kn:"ಮೈಸೂರು", soil:"red", lat:12.30, lon:76.64},
+  {en:"Raichur", kn:"ರಾಯಚೂರು", soil:"black", lat:16.20, lon:77.36},
+  {en:"Ramanagara", kn:"ರಾಮನಗರ", soil:"red", lat:12.72, lon:77.28},
+  {en:"Shivamogga", kn:"ಶಿವಮೊಗ್ಗ", soil:"laterite", lat:13.93, lon:75.57},
+  {en:"Tumakuru", kn:"ತುಮಕೂರು", soil:"red", lat:13.34, lon:77.10},
+  {en:"Udupi", kn:"ಉಡುಪಿ", soil:"laterite", lat:13.34, lon:74.74},
+  {en:"Uttara Kannada", kn:"ಉತ್ತರ ಕನ್ನಡ", soil:"laterite", lat:14.80, lon:74.13},
+  {en:"Vijayanagara", kn:"ವಿಜಯನಗರ", soil:"black", lat:15.27, lon:76.39},
+  {en:"Vijayapura", kn:"ವಿಜಯಪುರ", soil:"black", lat:16.83, lon:75.71},
+  {en:"Yadgir", kn:"ಯಾದಗಿರಿ", soil:"black", lat:16.77, lon:77.14}
+];
+
+const SOIL_LABEL = {
+  black: {en:"Black Soil", kn:"ಕಪ್ಪು ಮಣ್ಣು"},
+  red: {en:"Red Soil", kn:"ಕೆಂಪು ಮಣ್ಣು"},
+  laterite: {en:"Laterite Soil", kn:"ಲ್ಯಾಟರೈಟ್ ಮಣ್ಣು"},
+  alluvial: {en:"Alluvial Soil", kn:"ಮೆಕ್ಕಲು ಮಣ್ಣು"}
+};
+
+// Must match sketch.ino crops[] order (0..9)
 const CROPS = [
   {n:"Tur (Pigeon Pea)", kn:"ತೊಗರಿ", low:30, high:50, season:["kharif"], soil:["black","red"], need:1,
-   guide:["Sow at onset of monsoon in well-drained soil.","Needs minimal irrigation; water at flowering/pod filling if dry.","Weed in first 6 weeks and monitor for pod borer.","Harvest when 80% of pods turn brown."]},
+   guide:["Sow at monsoon onset in well-drained soil.","Irrigate at flowering and pod filling if dry.","Weed in first 6 weeks; watch for pod borer.","Harvest when 80% pods turn brown."],
+   guideKn:["ಮುಂಗಾರು ಆರಂಭದಲ್ಲಿ ಬಿತ್ತನೆ ಮಾಡಿ.","ಹೂವು ಮತ್ತು ಕಾಯಿ ಹಂತದಲ್ಲಿ ಒಣಗಿದ್ದರೆ ನೀರು ಕೊಡಿ.","ಮೊದಲ 6 ವಾರ ಕಳೆ ತೆಗೆಯಿರಿ; ಕಾಯಿ ಕೊರಕ ಗಮನಿಸಿ.","80% ಕಾಯಿ ಕಂದು ಬಣ್ಣವಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
   {n:"Jowar (Sorghum)", kn:"ಜೋಳ", low:25, high:45, season:["kharif","rabi"], soil:["black","red"], need:1,
-   guide:["Sow in Kharif with rains or Rabi on residual moisture.","Drought-hardy; 1–2 irrigations at boot/grain-filling stages.","Thin seedlings early; watch for shoot fly and stem borer.","Harvest when grains turn hard."]},
-  {n:"Chickpea (Bengal Gram)", kn:"ಕಡಲೆ", low:25, high:40, season:["rabi"], soil:["black"], need:1,
-   guide:["Sow Oct–Nov on black soil.","Avoid waterlogging; irrigate lightly only if soil is very dry.","Monitor for wilt and pod borer.","Harvest when leaves dry and pods turn yellow-brown."]},
-  {n:"Sugarcane", kn:"ಕಬ್ಬು", low:50, high:75, season:["kharif","rabi"], soil:["black","red"], need:3,
-   guide:["Plant disease-free setts with proper spacing.","High water need — use moisture-guided irrigation to save water.","Apply fertilizer in split doses and earth up.","Harvest 10–12 months after planting."]},
+   guide:["Sow in Kharif or Rabi on stored moisture.","Drought-hardy; 1–2 irrigations at grain filling.","Thin plants early; watch for shoot fly.","Harvest when grains turn hard."],
+   guideKn:["ಮುಂಗಾರು ಅಥವಾ ಹಿಂಗಾರಿನಲ್ಲಿ ಬಿತ್ತನೆ ಮಾಡಿ.","ಬರ ಸಹಿಷ್ಣು ಬೆಳೆ; ಕಾಳು ತುಂಬುವಾಗ 1–2 ಬಾರಿ ನೀರು ಸಾಕು.","ಆರಂಭದಲ್ಲಿ ಸಸಿ ವಿರಳಗೊಳಿಸಿ.","ಕಾಳು ಗಟ್ಟಿಯಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
+  {n:"Chickpea", kn:"ಕಡಲೆ", low:25, high:40, season:["rabi"], soil:["black"], need:1,
+   guide:["Sow Oct–Nov on black soil.","Avoid waterlogging; light irrigation if very dry.","Watch for wilt and pod borer.","Harvest when pods turn yellow-brown."],
+   guideKn:["ಅಕ್ಟೋಬರ್–ನವೆಂಬರ್‌ನಲ್ಲಿ ಕಪ್ಪು ಮಣ್ಣಿನಲ್ಲಿ ಬಿತ್ತಿ.","ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಳ್ಳಿ.","ಸೊರಗು ರೋಗ ಮತ್ತು ಕಾಯಿ ಕೊರಕ ಗಮನಿಸಿ.","ಕಾಯಿ ಹಳದಿ-ಕಂದು ಆದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
+  {n:"Sugarcane", kn:"ಕಬ್ಬು", low:50, high:75, season:["kharif","rabi"], soil:["black","red","alluvial"], need:3,
+   guide:["Plant disease-free setts.","Use drip or sensor-guided irrigation to save water.","Apply fertilizer in splits and earth up.","Harvest 10–12 months after planting."],
+   guideKn:["ರೋಗಮುಕ್ತ ಕಬ್ಬಿನ ತುಂಡುಗಳನ್ನು ನಾಟಿ ಮಾಡಿ.","ನೀರು ಉಳಿಸಲು ಹನಿ ನೀರಾವರಿ ಬಳಸಿ.","ಗೊಬ್ಬರವನ್ನು ಹಂತ ಹಂತವಾಗಿ ನೀಡಿ.","10–12 ತಿಂಗಳ ನಂತರ ಕಟಾವು ಮಾಡಿ."]},
   {n:"Soybean", kn:"ಸೋಯಾಬೀನ್", low:35, high:55, season:["kharif"], soil:["black"], need:2,
-   guide:["Sow June–July after good monsoon showers.","Keep moisture steady during flowering and pod development.","Watch for girdle beetle and leaf-eating caterpillars.","Harvest when pods turn golden-brown."]},
+   guide:["Sow June–July after good rain.","Keep steady moisture during flowering and pods.","Watch for leaf-eating caterpillars.","Harvest when pods turn golden-brown."],
+   guideKn:["ಜೂನ್–ಜುಲೈನಲ್ಲಿ ಉತ್ತಮ ಮಳೆ ನಂತರ ಬಿತ್ತಿ.","ಹೂವು ಮತ್ತು ಕಾಯಿ ಹಂತದಲ್ಲಿ ತೇವಾಂಶ ಕಾಪಾಡಿ.","ಎಲೆ ತಿನ್ನುವ ಹುಳುಗಳನ್ನು ಗಮನಿಸಿ.","ಕಾಯಿ ಚಿನ್ನದ ಕಂದು ಬಣ್ಣವಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
   {n:"Green Gram (Moong)", kn:"ಹೆಸರುಕಾಳು", low:30, high:48, season:["kharif"], soil:["black","red"], need:1,
-   guide:["Short-duration pulse (60–70 days); sow early Kharif.","Light irrigation at flowering if dry spell occurs.","Control aphids and yellow mosaic virus vectors.","Pick mature pods in 1–2 rounds."]},
+   guide:["Short 60–70 day pulse crop.","Light irrigation at flowering if dry.","Control aphids early.","Pick mature pods in 1–2 rounds."],
+   guideKn:["60–70 ದಿನಗಳ ಅಲ್ಪಾವಧಿ ಬೆಳೆ.","ಒಣಗಿದ್ದರೆ ಹೂವು ಬಿಡುವಾಗ ಸ್ವಲ್ಪ ನೀರು ಕೊಡಿ.","ಹೇನು ಬಾಧೆ ನಿಯಂತ್ರಿಸಿ.","ಕಾಯಿ ಪಕ್ವವಾದಾಗ 1–2 ಬಾರಿ ಕೀಳಿ."]},
   {n:"Sunflower", kn:"ಸೂರ್ಯಕಾಂತಿ", low:30, high:50, season:["kharif","rabi"], soil:["black","red"], need:2,
-   guide:["Sow in well-prepared black or red soil.","Critical watering at bud initiation and seed filling.","Ensure good pollination; protect heads from birds.","Harvest when back of flower head turns lemon-yellow."]},
-  {n:"Maize (Corn)", kn:"ಮೆಕ್ಕೆಜೋಳ", low:40, high:65, season:["kharif","rabi"], soil:["black","red"], need:2,
-   guide:["Sow in ridges/furrows for good drainage.","Critical irrigation at knee-high, tasseling, and grain filling.","Apply nitrogen in splits; watch for fall armyworm.","Harvest when husks dry and kernels are hard."]}
+   guide:["Sow in well-prepared black or red soil.","Water at bud and seed-filling stages.","Protect heads from birds.","Harvest when back of head turns yellow."],
+   guideKn:["ಕಪ್ಪು ಅಥವಾ ಕೆಂಪು ಮಣ್ಣಿನಲ್ಲಿ ಬಿತ್ತನೆ ಮಾಡಿ.","ಮೊಗ್ಗು ಮತ್ತು ಬೀಜ ತುಂಬುವ ಹಂತದಲ್ಲಿ ನೀರು ಕೊಡಿ.","ಹಕ್ಕಿಗಳಿಂದ ರಕ್ಷಿಸಿ.","ಹೂವಿನ ಹಿಂಭಾಗ ಹಳದಿಯಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
+  {n:"Maize (Corn)", kn:"ಮೆಕ್ಕೆಜೋಳ", low:40, high:65, season:["kharif","rabi"], soil:["black","red","alluvial"], need:2,
+   guide:["Sow in ridges/furrows for drainage.","Irrigate at knee-high and tasseling stages.","Watch for fall armyworm.","Harvest when husks dry."],
+   guideKn:["ನೀರು ಬಸಿದು ಹೋಗುವಂತೆ ಸಾಲುಗಳಲ್ಲಿ ಬಿತ್ತಿ.","ಮೊಣಕಾಲು ಎತ್ತರ ಮತ್ತು ಗರಿ ಹಂತದಲ್ಲಿ ನೀರು ಕೊಡಿ.","ಸೈನಿಕ ಹುಳು ಬಾಧೆ ಗಮನಿಸಿ.","ಸಿಪ್ಪೆ ಒಣಗಿದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
+  {n:"Ragi (Finger Millet)", kn:"ರಾಗಿ", low:30, high:55, season:["kharif","rabi"], soil:["red","laterite"], need:1,
+   guide:["Great for red and laterite soils.","Needs minimal water; irrigate at earhead stage if dry.","Weed 3 weeks after sowing.","Harvest when earheads turn brown."],
+   guideKn:["ಕೆಂಪು ಮತ್ತು ಲ್ಯಾಟರೈಟ್ ಮಣ್ಣಿಗೆ ಉತ್ತಮ ಬೆಳೆ.","ಕಡಿಮೆ ನೀರು ಸಾಕು; ತೆನೆ ಹಂತದಲ್ಲಿ ಅಗತ್ಯವಿದ್ದರೆ ನೀರು ಕೊಡಿ.","ಬಿತ್ತಿದ 3 ವಾರಕ್ಕೆ ಕಳೆ ತೆಗೆಯಿರಿ.","ತೆನೆ ಕಂದು ಬಣ್ಣವಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]},
+  {n:"Paddy (Rice)", kn:"ಭತ್ತ", low:60, high:85, season:["kharif","rabi"], soil:["alluvial","laterite","red"], need:3,
+   guide:["Transplant 20–25 day seedlings in puddled soil.","Keep 2–5 cm standing water during tillering.","Drain water 10 days before harvest.","Harvest when 80% panicles turn golden."],
+   guideKn:["20–25 ದಿನದ ಸಸಿಗಳನ್ನು ನಾಟಿ ಮಾಡಿ.","ತೆನೆ ಬರುವಾಗ 2–5 ಸೆಂ.ಮೀ ನೀರು ನಿಲ್ಲಿಸಿ.","ಕೊಯ್ಲಿಗೆ 10 ದಿನ ಮೊದಲು ನೀರು ಬಸಿಯಿರಿ.","80% ತೆನೆ ಚಿನ್ನದ ಬಣ್ಣವಾದಾಗ ಕೊಯ್ಲು ಮಾಡಿ."]}
 ];
 
-const TAB_LIST = [
-  ["home","Dashboard"],["crops","Crop Finder"],["weather","Weather"],
-  ["guide","Guide"],["ask","Advisor"],["sim","Simulator"]
-];
+const UI = {
+  en: {
+    sub:"Smart Irrigation & Crop Advisor",
+    tabs:["Dashboard","Crop Finder","Weather","Guide","AI Advisor","Simulator"],
+    dist:"Karnataka District", crop:"Active Crop (syncs with ESP32)",
+    moist:"Soil Moisture", temp:"Temperature", hum:"Humidity", pump:"Pump Relay", rain:"Rain Chance",
+    recTitle:"AI Recommendations for Your Crop",
+    scenTitle:"Demo Scenarios & Live Mode",
+    drought:"☀️ Drought", hrain:"🌧️ Heavy Rain", normal:"🌿 Normal", live:"📡 Live ESP32",
+    savTitle:"Savings vs Fixed Schedule", reset:"Reset",
+    savW:"Water Saved", savP:"Power Saved", savC:"Cycles Skipped",
+    tgTitle:"Telegram Alert (English & ಕನ್ನಡ)", tgOpt:"Optional: Connect real Telegram Bot",
+    finderTitle:"Find Best Crop for Your District & Soil",
+    season:"Season", soil:"Soil Type", water:"Water Availability", findBtn:"Recommend Crops",
+    aiTitle:"Offline AI Field Advisor", askBtn:"Ask Advisor",
+    simTitle:"Virtual Field Simulator (No Hardware Needed)",
+    backLive:"Return to Live ESP32 Data",
+    chips:["Should I water now?","Can I spray today?","Water & power saved?","Best crop for my district?"]
+  },
+  kn: {
+    sub:"ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ ಮತ್ತು ಬೆಳೆ ಸಲಹೆಗಾರ",
+    tabs:["ಮುಖಪುಟ","ಬೆಳೆ ಆಯ್ಕೆ","ಹವಾಮಾನ","ಮಾರ್ಗದರ್ಶಿ","AI ಸಲಹೆಗಾರ","ಸಿಮ್ಯುಲೇಟರ್"],
+    dist:"ಕರ್ನಾಟಕ ಜಿಲ್ಲೆ", crop:"ಸಕ್ರಿಯ ಬೆಳೆ (ESP32 ಜೊತೆ ಸಂಪರ್ಕ)",
+    moist:"ಮಣ್ಣಿನ ತೇವಾಂಶ", temp:"ತಾಪಮಾನ", hum:"ಆರ್ದ್ರತೆ", pump:"ಪಂಪ್ ಸ್ಥಿತಿ", rain:"ಮಳೆ ಸಾಧ್ಯತೆ",
+    recTitle:"ನಿಮ್ಮ ಬೆಳೆಗೆ AI ಶಿಫಾರಸುಗಳು (Flipkart/Amazon ಶೈಲಿ)",
+    scenTitle:"ಡೆಮೋ ಮತ್ತು ಲೈವ್ ಮೋಡ್",
+    drought:"☀️ ಬರ", hrain:"🌧️ ಭಾರೀ ಮಳೆ", normal:"🌿 ಸಾಮಾನ್ಯ", live:"📡 ಲೈವ್ ESP32",
+    savTitle:"ಉಳಿತಾಯ (ಸ್ಥಿರ ವೇಳಾಪಟ್ಟಿಗೆ ಹೋಲಿಸಿದರೆ)", reset:"ಮರುಹೊಂದಿಸಿ",
+    savW:"ಉಳಿಸಿದ ನೀರು", savP:"ಉಳಿಸಿದ ವಿದ್ಯುತ್", savC:"ತಪ್ಪಿಸಿದ ಸುತ್ತುಗಳು",
+    tgTitle:"ಟೆಲಿಗ್ರಾಮ್ ಎಚ್ಚರಿಕೆ (English & ಕನ್ನಡ)", tgOpt:"ಐಚ್ಛಿಕ: ಟೆಲಿಗ್ರಾಮ್ ಬಾಟ್ ಸಂಪರ್ಕಿಸಿ",
+    finderTitle:"ನಿಮ್ಮ ಜಿಲ್ಲೆ ಮತ್ತು ಮಣ್ಣಿಗೆ ಉತ್ತಮ ಬೆಳೆ ಹುಡುಕಿ",
+    season:"ಋತು", soil:"ಮಣ್ಣಿನ ವಿಧ", water:"ನೀರಿನ ಲಭ್ಯತೆ", findBtn:"ಬೆಳೆಗಳನ್ನು ಶಿಫಾರಸು ಮಾಡಿ",
+    aiTitle:"ಆಫ್‌ಲೈನ್ AI ಕೃಷಿ ಸಲಹೆಗಾರ", askBtn:"ಸಲಹೆ ಕೇಳಿ",
+    simTitle:"ವರ್ಚುವಲ್ ಫೀಲ್ಡ್ ಸಿಮ್ಯುಲೇಟರ್",
+    backLive:"ಲೈವ್ ESP32 ಡೇಟಾಗೆ ಹಿಂತಿರುಗಿ",
+    chips:["ಈಗ ನೀರು ಹಾಕಬೇಕಾ?","ಇಂದು ಸಿಂಪಡಿಸಬಹುದಾ?","ಎಷ್ಟು ನೀರು ಉಳಿದಿದೆ?","ನನ್ನ ಜಿಲ್ಲೆಗೆ ಉತ್ತಮ ಬೆಳೆ?"]
+  }
+};
 
-let ci = 0, state = JSON.parse(localStorage.getItem("agroflow_last_state") || "{}"), weather = JSON.parse(localStorage.getItem("agroflow_last_weather") || '{"rain":null,"tmax":null,"days":[]}');
-let simMode = false, rainOverride = null, cropLockUntil = 0, lastKey = "";
+const TAB_IDS = ["home","crops","weather","guide","ask","sim"];
+let lang = localStorage.getItem("agroflow_lang") || "en";
+let di = +(localStorage.getItem("agroflow_dist") ?? 5); // Default: Bidar (index 5)
+let ci = 0;
+let state = JSON.parse(localStorage.getItem("agroflow_last_state") || "{}");
+let weather = JSON.parse(localStorage.getItem("agroflow_last_weather") || '{"rain":null,"tmax":null,"days":[]}');
+let simMode = false, rainOverride = null, cropLockUntil = 0, lastKey = "", activeTab = "home";
 let sav = JSON.parse(localStorage.getItem("agroflow_sav") || '{"l":0,"k":0,"c":0}');
 let mlcEngine = null, mlcLoading = false;
 
 const $ = id => document.getElementById(id);
 
-// Initialize tabs and crop dropdown
-$("tabs").innerHTML = TAB_LIST.map(([id,label],i) =>
-  `<button class="${i?"":"active"}" onclick="switchTab('${id}',this)">${label}</button>`
-).join("");
-$("cropSel").innerHTML = CROPS.map((c,i) =>
-  `<option value="${i}">${c.n} (${c.low}%–${c.high}%)</option>`
-).join("");
+function populateDropdowns(){
+  $("distSel").innerHTML = DISTRICTS.map((d,i) =>
+    `<option value="${i}">${lang==="kn" ? `${d.kn} (${d.en})` : `${d.en} (${d.kn})`}</option>`
+  ).join("");
+  $("distSel").value = di;
+
+  $("cropSel").innerHTML = CROPS.map((c,i) =>
+    `<option value="${i}">${lang==="kn" ? `${c.kn} · ${c.n}` : c.n} (${c.low}%–${c.high}%)</option>`
+  ).join("");
+  $("cropSel").value = ci;
+}
+
+function applyLanguage(){
+  const t = UI[lang], d = DISTRICTS[di], s = SOIL_LABEL[d.soil];
+  $("langBtn").textContent = lang === "en" ? "ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ" : "View in English";
+  $("hdrTitle").textContent = `AgroFlow · ${lang==="kn" ? d.kn : d.en}`;
+  $("hdrSub").textContent = t.sub;
+  $("distSoilNote").textContent = `${lang==="kn" ? "ಮುಖ್ಯ ಮಣ್ಣು" : "Primary soil"}: ${lang==="kn" ? s.kn : s.en}`;
+
+  $("tabs").innerHTML = TAB_IDS.map((id,i) =>
+    `<button class="${id===activeTab?"active":""}" onclick="switchTab('${id}',this)">${t.tabs[i]}</button>`
+  ).join("");
+
+  $("lblDist").textContent = t.dist;
+  $("lblCrop").textContent = t.crop;
+  $("lblMoist").textContent = t.moist;
+  $("lblTemp").textContent = t.temp;
+  $("lblHum").textContent = t.hum;
+  $("lblPump").textContent = t.pump;
+  $("lblRain").textContent = t.rain;
+  $("lblRecTitle").textContent = t.recTitle;
+  $("lblScenTitle").textContent = t.scenTitle;
+  $("bDrought").textContent = t.drought;
+  $("bRain").textContent = t.hrain;
+  $("bNormal").textContent = t.normal;
+  $("btnLive").textContent = t.live;
+  $("lblSavTitle").textContent = t.savTitle;
+  $("bReset").textContent = t.reset;
+  $("lblSavW").textContent = t.savW;
+  $("lblSavP").textContent = t.savP;
+  $("lblSavC").textContent = t.savC;
+  $("lblTgTitle").textContent = t.tgTitle;
+  $("lblTgOpt").textContent = t.tgOpt;
+  $("lblFinderTitle").textContent = t.finderTitle;
+  $("lblSeason").textContent = t.season;
+  $("lblSoil").textContent = t.soil;
+  $("lblWater").textContent = t.water;
+  $("bFind").textContent = t.findBtn;
+  $("lblAiTitle").textContent = t.aiTitle;
+  $("askBtn").textContent = t.askBtn;
+  $("lblSimTitle").textContent = t.simTitle;
+  $("bBackLive").textContent = t.backLive;
+
+  $("aiChips").innerHTML = t.chips.map(q =>
+    `<button class="chip" onclick="quickAsk('${q.replace(/'/g,"\\'")}')">${q}</button>`
+  ).join("");
+
+  populateDropdowns();
+  renderDashboard();
+  renderRecommendations();
+  renderGuide();
+  renderWeather();
+}
+
+function toggleLang(){
+  lang = lang === "en" ? "kn" : "en";
+  localStorage.setItem("agroflow_lang", lang);
+  applyLanguage();
+}
 
 function switchTab(id, btn){
+  activeTab = id;
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-"+id));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === btn));
 }
@@ -300,14 +482,40 @@ function getRain(){ return rainOverride !== null ? rainOverride : (weather.rain 
 
 function getAdvice(){
   const c = CROPS[ci];
-  if (state.moisture == null) return {title:"Waiting for readings…", cls:"", why:"Start your Wokwi simulation or pick a demo scenario."};
+  if (state.moisture == null) {
+    return {
+      title: lang==="kn" ? "ರೀಡಿಂಗ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…" : "Waiting for readings…",
+      cls: "",
+      why: lang==="kn" ? "Wokwi ಸಿಮ್ಯುಲೇಶನ್ ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ಡೆಮೋ ಬಟನ್ ಒತ್ತಿ." : "Start Wokwi or pick a demo scenario below."
+    };
+  }
   const rain = getRain();
   if (state.moisture < c.low) {
-    if (rain >= 60) return {title:"Skip watering today", cls:"skip", why:`Moisture is ${state.moisture}%, but rain chance is ${rain}%.`};
-    return {title:"Water now", cls:"water", why:`Moisture ${state.moisture}% is below ${c.low}% for ${c.n}.`};
+    if (rain >= 60) {
+      return {
+        title: lang==="kn" ? "ಇಂದು ನೀರು ಹಾಕಬೇಡಿ" : "Skip watering today",
+        cls: "skip",
+        why: lang==="kn" ? `ತೇವಾಂಶ ${state.moisture}% ಇದೆ, ಆದರೆ ಮಳೆ ಸಾಧ್ಯತೆ ${rain}% ಇದೆ.` : `Moisture is ${state.moisture}%, but rain chance is ${rain}%.`
+      };
+    }
+    return {
+      title: lang==="kn" ? "ಈಗ ನೀರು ಹಾಕಿ" : "Water now",
+      cls: "water",
+      why: lang==="kn" ? `ತೇವಾಂಶ ${state.moisture}% ಕಡಿಮೆ ಇದೆ (${c.kn}ಗೆ ${c.low}% ಬೇಕು).` : `Moisture ${state.moisture}% is below ${c.low}% for ${c.n}.`
+    };
   }
-  if (state.moisture > c.high) return {title:"No watering needed", cls:"", why:`Moisture ${state.moisture}% is above ${c.high}% limit.`};
-  return {title:"Moisture is optimal", cls:"", why:`${state.moisture}% is within ${c.low}%–${c.high}% for ${c.n}.`};
+  if (state.moisture > c.high) {
+    return {
+      title: lang==="kn" ? "ನೀರು ಅಗತ್ಯವಿಲ್ಲ" : "No watering needed",
+      cls: "",
+      why: lang==="kn" ? `ತೇವಾಂಶ ${state.moisture}% ಸಾಕಷ್ಟು ಇದೆ.` : `Moisture ${state.moisture}% is above ${c.high}% limit.`
+    };
+  }
+  return {
+    title: lang==="kn" ? "ತೇವಾಂಶ ಸರಿಯಾಗಿದೆ" : "Moisture is optimal",
+    cls: "",
+    why: lang==="kn" ? `${state.moisture}% ತೇವಾಂಶ ${c.kn} ಬೆಳೆಗೆ ಉತ್ತಮವಾಗಿದೆ (${c.low}%–${c.high}%).` : `${state.moisture}% is within ${c.low}%–${c.high}% for ${c.n}.`
+  };
 }
 
 function renderDashboard(){
@@ -315,7 +523,7 @@ function renderDashboard(){
   $("verdictBox").className = "verdict-box " + adv.cls;
   $("verdictTitle").textContent = adv.title;
   $("verdictWhy").textContent = adv.why;
-  $("targetRange").textContent = `Target: ${c.low}%–${c.high}%`;
+  $("targetRange").textContent = `${lang==="kn"?"ಗುರಿ":"Target"}: ${c.low}%–${c.high}%`;
   $("gaugeZone").style.left = c.low + "%";
   $("gaugeZone").style.width = (c.high - c.low) + "%";
   $("gaugeFill").style.width = Math.max(0, Math.min(100, state.moisture ?? 0)) + "%";
@@ -325,6 +533,75 @@ function renderDashboard(){
   $("valPump").textContent = state.pump != null ? (state.pump ? "ON" : "OFF") : "--";
   $("valRain").textContent = (rainOverride !== null ? rainOverride : weather.rain) != null
     ? (rainOverride !== null ? rainOverride : weather.rain) + "%" : "--";
+}
+
+// Flipkart / Amazon-style AI Recommendations based on Crop, Soil, Moisture & Weather
+function renderRecommendations(){
+  const c = CROPS[ci], d = DISTRICTS[di], m = state.moisture ?? 40, h = state.humidity ?? 55, rain = getRain();
+  const picks = [];
+
+  if (m < c.low || c.need === 3) {
+    picks.push({
+      tag: lang==="kn" ? "AI ನೀರಾವರಿ ಆಯ್ಕೆ" : "AI Irrigation Pick",
+      title: lang==="kn" ? `${c.kn} ಹನಿ ನೀರಾವರಿ ಕಿಟ್` : `Drip Kit for ${c.n.split(" ")[0]}`,
+      desc: lang==="kn" ? "ನೇರವಾಗಿ ಬೇರಿಗೆ ನೀರು ಕೊಟ್ಟು 45% ನೀರು ಉಳಿಸುತ್ತದೆ." : "Saves up to 45% water compared to flood irrigation.",
+      match: "98% Match",
+      q: lang==="kn" ? `${c.kn} ಬೆಳೆಗೆ ಹನಿ ನೀರಾವರಿ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ?` : `How does drip irrigation help ${c.n}?`
+    });
+  } else {
+    picks.push({
+      tag: lang==="kn" ? "ಮಣ್ಣು ಆರೋಗ್ಯ" : "Soil Health Pick",
+      title: lang==="kn" ? "ಮಣ್ಣಿನ ತೇವಾಂಶ & NPK ಕಿಟ್" : "Soil Moisture & NPK Test Kit",
+      desc: lang==="kn" ? `${SOIL_LABEL[d.soil].kn} ಪರೀಕ್ಷೆಗೆ ಉತ್ತಮ.` : `Ideal for ${SOIL_LABEL[d.soil].en} in ${d.en}.`,
+      match: "95% Match",
+      q: lang==="kn" ? `${d.kn} ಜಿಲ್ಲೆಯ ಮಣ್ಣಿಗೆ ಯಾವ ಗೊಬ್ಬರ ಉತ್ತಮ?` : `What fertilizer suits ${SOIL_LABEL[d.soil].en} for ${c.n}?`
+    });
+  }
+
+  if (h >= 75 || rain >= 60) {
+    picks.push({
+      tag: lang==="kn" ? "ರೋಗ ರಕ್ಷಣೆ" : "Weather Protection",
+      title: lang==="kn" ? "ಬೇವಿನ ಎಣ್ಣೆ & ಶಿಲೀಂಧ್ರ ನಿಯಂತ್ರಕ" : "Neem Oil & Fungal Care Pack",
+      desc: lang==="kn" ? `ಹೆಚ್ಚಿನ ಆರ್ದ್ರತೆ (${h}%) ಇದ್ದಾಗ ಎಲೆ ರೋಗ ತಡೆಯುತ್ತದೆ.` : `Protects ${c.n.split(" ")[0]} during high humidity (${h}%).`,
+      match: "94% Match",
+      q: lang==="kn" ? `ಆರ್ದ್ರತೆ ${h}% ಇದ್ದಾಗ ${c.kn} ಬೆಳೆಯನ್ನು ಹೇಗೆ ರಕ್ಷಿಸಬೇಕು?` : `How to protect ${c.n} at ${h}% humidity?`
+    });
+  } else {
+    picks.push({
+      tag: lang==="kn" ? "ಬೆಳೆ ಪೋಷಣೆ" : "Top Fertilizer Pick",
+      title: lang==="kn" ? `${c.kn} ಬಯೋ-ಗೊಬ್ಬರ ಪ್ಯಾಕ್` : `${c.n.split(" ")[0]} Bio-Booster Pack`,
+      desc: lang==="kn" ? "ಬೇರು ಬೆಳವಣಿಗೆ ಮತ್ತು ಇಳುವರಿ ಹೆಚ್ಚಿಸಲು ಸಹಾಯಕ." : `Boosts root strength and yield for ${c.n.split(" ")[0]}.`,
+      match: "93% Match",
+      q: lang==="kn" ? `${c.kn} ಬೆಳೆಗೆ ಯಾವಾಗ ಮತ್ತು ಎಷ್ಟು ಗೊಬ್ಬರ ಹಾಕಬೇಕು?` : `Best fertilizer schedule for ${c.n}?`
+    });
+  }
+
+  picks.push({
+    tag: lang==="kn" ? "ರೈತರ ಜನಪ್ರಿಯ ಆಯ್ಕೆ" : "Farmers Also Picked",
+    title: lang==="kn" ? "ಸೌರ ಕೀಟ ಬಲೆ (Solar Trap)" : "Solar Pest Trap + Sticky Cards",
+    desc: lang==="kn" ? `${d.kn} ಭಾಗದ ಕೀಟ ನಿಯಂತ್ರಣಕ್ಕೆ ರಾಸಾಯನಿಕ ರಹಿತ ಉಪಾಯ.` : `Chemical-free pest control for ${d.en} farms.`,
+    match: "91% Match",
+    q: lang==="kn" ? `${c.kn} ಬೆಳೆಯಲ್ಲಿ ಕೀಟ ನಿಯಂತ್ರಣ ಹೇಗೆ ಮಾಡುವುದು?` : `Best pest control tips for ${c.n}?`
+  });
+
+  $("recStrip").innerHTML = picks.map(p => `
+    <div class="rec-card">
+      <div>
+        <span class="rec-tag">${p.tag}</span>
+        <div class="rec-title" style="margin-top:6px">${p.title}</div>
+        <div class="rec-desc" style="margin-top:4px">${p.desc}</div>
+      </div>
+      <div class="rec-meta">
+        <span>${p.match}</span>
+        <button class="ghost" onclick="askFromRec('${p.q.replace(/'/g,"\\'")}')">${lang==="kn"?"AI ಕೇಳಿ":"Ask AI"}</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function askFromRec(q){
+  switchTab("ask", document.querySelectorAll("#tabs button")[4]);
+  quickAsk(q);
 }
 
 function renderSavings(){
@@ -340,27 +617,27 @@ function resetSavings(){
 
 function buildAlert(){
   if (state.moisture == null) return null;
-  const c = CROPS[ci], adv = getAdvice(), rain = getRain();
-  if (state.pump || adv.cls === "water") {
+  const c = CROPS[ci], d = DISTRICTS[di], rain = getRain();
+  if (state.pump || state.moisture < c.low && rain < 60) {
     return {
       key: `dry-${ci}-${state.moisture}`,
-      en: `Field 1 (${c.n}) is dry (${state.moisture}%), pump started.`,
-      kn: `ಹೊಲ 1 (${c.kn}) ಒಣಗಿದೆ (${state.moisture}%), ಪಂಪ್ ಚಾಲೂ ಮಾಡಲಾಗಿದೆ.`,
+      en: `${d.en} Field (${c.n}) is dry (${state.moisture}%), pump started.`,
+      kn: `${d.kn} ಹೊಲ (${c.kn}) ಒಣಗಿದೆ (${state.moisture}%), ಪಂಪ್ ಚಾಲೂ ಮಾಡಲಾಗಿದೆ.`,
       important: true
     };
   }
-  if (adv.cls === "skip") {
+  if (state.moisture < c.low && rain >= 60) {
     return {
       key: `skip-${ci}-${rain}`,
-      en: `Rain likely (${rain}%) — watering skipped for ${c.n} to save water.`,
-      kn: `ಮಳೆ ಸಾಧ್ಯತೆ (${rain}%) — ನೀರು ಉಳಿಸಲು ${c.kn} ಬೆಳೆಗೆ ನೀರು ಹಾಕುವುದು ತಪ್ಪಿಸಲಾಗಿದೆ.`,
+      en: `Rain likely in ${d.en} (${rain}%) — watering skipped for ${c.n}.`,
+      kn: `${d.kn} ಜಿಲ್ಲೆಯಲ್ಲಿ ಮಳೆ ಸಾಧ್ಯತೆ (${rain}%) — ${c.kn} ಬೆಳೆಗೆ ನೀರು ತಪ್ಪಿಸಲಾಗಿದೆ.`,
       important: true
     };
   }
   return {
     key: `ok-${ci}`,
-    en: `Field 1 (${c.n}) moisture is ${state.moisture}% — pump OFF.`,
-    kn: `ಹೊಲ 1 (${c.kn}) ತೇವಾಂಶ ${state.moisture}% ಇದೆ — ಪಂಪ್ ಬಂದ್ ಆಗಿದೆ.`,
+    en: `${d.en} Field (${c.n}) moisture is ${state.moisture}% — pump OFF.`,
+    kn: `${d.kn} ಹೊಲ (${c.kn}) ತೇವಾಂಶ ${state.moisture}% ಇದೆ — ಪಂಪ್ ಬಂದ್ ಆಗಿದೆ.`,
     important: false
   };
 }
@@ -385,8 +662,7 @@ function saveTg(){
   localStorage.setItem("agroflow_tg_cid", $("tgCid").value.trim());
 }
 async function sendTelegram(manual){
-  const tok = localStorage.getItem("agroflow_tg_tok") || "";
-  const cid = localStorage.getItem("agroflow_tg_cid") || "";
+  const tok = localStorage.getItem("agroflow_tg_tok") || "", cid = localStorage.getItem("agroflow_tg_cid") || "";
   if (!tok || !cid) { if (manual) $("tgStat").textContent = "Enter Bot Token and Chat ID first."; return; }
   const msg = buildAlert() || {en:"AgroFlow test alert", kn:"ಅಗ್ರೋಫ್ಲೋ ಪರೀಕ್ಷಾ ಸಂದೇಶ"};
   try {
@@ -412,19 +688,27 @@ async function fetchLive(){
       localStorage.setItem("agroflow_last_state", JSON.stringify(d));
       if (Date.now() > cropLockUntil && d.crop) {
         const idx = CROPS.findIndex(c => c.n.toLowerCase().startsWith(d.crop.toLowerCase()));
-        if (idx >= 0 && idx !== ci) { ci = idx; $("cropSel").value = ci; renderGuide(); }
+        if (idx >= 0 && idx !== ci) { ci = idx; $("cropSel").value = ci; renderGuide(); renderRecommendations(); }
       }
-      setModePill("Live ESP32", false);
-      $("syncNote").textContent = "Live Firebase sync at " + new Date().toLocaleTimeString();
+      setModePill(lang==="kn"?"ಲೈವ್ ESP32":"Live ESP32", false);
+      $("syncNote").textContent = (lang==="kn"?"ಲೈವ್ ಸಿಂಕ್: ":"Live Firebase sync: ") + new Date().toLocaleTimeString();
       processSavingsAndAlerts();
     }
   } catch(e) {
-    setModePill("Offline (Cached)", true);
-    $("syncNote").textContent = state.moisture != null
-      ? "Offline mode: showing last cached reading (or use Demo/Simulator)."
-      : "Offline mode: use Demo Scenarios or Simulator tab.";
+    setModePill(lang==="kn"?"ಆಫ್‌ಲೈನ್ (ಕ್ಯಾಶ್)":"Offline (Cached)", true);
+    $("syncNote").textContent = lang==="kn"
+      ? "ಆಫ್‌ಲೈನ್ ಮೋಡ್: ಕೊನೆಯ ಡೇಟಾ ತೋರಿಸಲಾಗುತ್ತಿದೆ."
+      : "Offline mode: showing cached data (or use Demo/Simulator).";
   }
   renderDashboard();
+}
+
+function selectDistrict(idx){
+  di = +idx;
+  localStorage.setItem("agroflow_dist", di);
+  $("fSoil").value = DISTRICTS[di].soil;
+  applyLanguage();
+  loadWeather();
 }
 
 function selectCrop(i){
@@ -435,38 +719,46 @@ function selectCrop(i){
     method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(ci)
   }).catch(()=>{});
   renderGuide();
+  renderRecommendations();
   if (simMode) runSim();
   else { renderDashboard(); processSavingsAndAlerts(); }
 }
 
 async function loadWeather(){
+  const d = DISTRICTS[di];
   try {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=17.91&longitude=77.53&daily=precipitation_probability_max,temperature_2m_max&timezone=Asia%2FKolkata&forecast_days=3";
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lon}&daily=precipitation_probability_max,temperature_2m_max&timezone=Asia%2FKolkata&forecast_days=3`;
     const daily = (await (await fetch(url)).json()).daily;
     weather.rain = daily.precipitation_probability_max[0];
     weather.tmax = daily.temperature_2m_max[0];
     weather.days = daily.time.map((t,i) => ({date:t, rain:daily.precipitation_probability_max[i], tmax:daily.temperature_2m_max[i]}));
     localStorage.setItem("agroflow_last_weather", JSON.stringify(weather));
-    renderWeather();
-  } catch(e) {
-    if (weather.days && weather.days.length) renderWeather();
-    else $("weatherList").textContent = "Weather forecast unavailable offline.";
-  }
+  } catch(e) {}
+  renderWeather();
   renderDashboard();
+  renderRecommendations();
 }
+
 function renderWeather(){
-  if (!weather.days || !weather.days.length) return;
+  const d = DISTRICTS[di];
+  $("weatherTitle").textContent = lang==="kn"
+    ? `${d.kn} 3 ದಿನಗಳ ಹವಾಮಾನ (Open-Meteo)`
+    : `${d.en} 3-Day Forecast (Open-Meteo)`;
+  if (!weather.days || !weather.days.length) {
+    $("weatherList").textContent = lang==="kn" ? "ಹವಾಮಾನ ಲಭ್ಯವಿಲ್ಲ." : "Weather forecast unavailable.";
+    return;
+  }
   $("weatherList").innerHTML = weather.days.map(x =>
-    `<div class="row"><span>${x.date}</span><b>Rain ${x.rain}% · High ${x.tmax}°C</b></div>`
+    `<div class="row"><span>${x.date}</span><b>${lang==="kn"?"ಮಳೆ":"Rain"} ${x.rain}% · ${lang==="kn"?"ಗರಿಷ್ಠ":"High"} ${x.tmax}°C</b></div>`
   ).join("") + `<p style="margin-top:10px;font-size:13px;color:var(--muted)">${weatherTips().join(" ")}</p>`;
 }
 
 function weatherTips(){
-  if (weather.rain == null) return ["Forecast loading…"];
+  if (weather.rain == null) return [lang==="kn"?"ಹವಾಮಾನ ಲೋಡ್ ಆಗುತ್ತಿದೆ…":"Forecast loading…"];
   const tips = [weather.rain >= 60
-    ? "Rain is likely: hold off on spraying and fertilizer."
-    : "Low rain chance: good window for spraying early morning or evening."];
-  if (weather.tmax >= 36) tips.push(`High heat (${weather.tmax}°C): irrigate in the evening to reduce evaporation.`);
+    ? (lang==="kn"?"ಮಳೆ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು: ಸಿಂಪಡಣೆ ಮತ್ತು ಗೊಬ್ಬರ ಮುಂದೂಡಿ.":"Rain is likely: hold off on spraying and fertilizer.")
+    : (lang==="kn"?"ಮಳೆ ಕಡಿಮೆ: ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ಸಿಂಪಡಣೆಗೆ ಉತ್ತಮ ಸಮಯ.":"Low rain chance: good window for spraying morning or evening.")];
+  if (weather.tmax >= 36) tips.push(lang==="kn"?`ಹೆಚ್ಚು ಬಿಸಿ (${weather.tmax}°C): ಸಂಜೆ ನೀರು ಹಾಕಿ.`:`High heat (${weather.tmax}°C): water in the evening.`);
   return tips;
 }
 
@@ -481,38 +773,36 @@ function recommendCrops(){
     <div class="card">
       <b>${i+1}. ${x.c.n} (${x.c.kn})</b>
       <div style="font-size:13px;color:var(--muted);margin:4px 0">
-        Match: ${x.score}/5 · Moisture target: ${x.c.low}%–${x.c.high}% · Water need: ${["","Low","Medium","High"][x.c.need]}
+        ${lang==="kn"?"ಹೊಂದಾಣಿಕೆ":"Match"}: ${x.score}/5 · ${lang==="kn"?"ತೇವಾಂಶ":"Target"}: ${x.c.low}%–${x.c.high}%
       </div>
-      <button class="primary" onclick="selectCrop(${x.idx});switchTab('home',document.querySelector('#tabs button'))">Use This Crop</button>
+      <button class="primary" onclick="selectCrop(${x.idx});switchTab('home',document.querySelector('#tabs button'))">${lang==="kn"?"ಈ ಬೆಳೆ ಆಯ್ಕೆ ಮಾಡಿ":"Use This Crop"}</button>
     </div>
   `).join("");
 }
 
 function renderGuide(){
   const c = CROPS[ci];
-  $("guideTitle").textContent = `${c.n} (${c.kn}) — Cultivation Guide`;
-  $("guideBody").innerHTML = "<ul style='padding-left:18px;font-size:14px'>" + c.guide.map(g => `<li style='margin:6px 0'>${g}</li>`).join("") + "</ul>";
+  $("guideTitle").textContent = `${c.n} (${c.kn}) — ${lang==="kn"?"ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ":"Cultivation Guide"}`;
+  const list = lang === "kn" ? c.guideKn : c.guide;
+  $("guideBody").innerHTML = "<ul style='padding-left:18px;font-size:14px'>" + list.map(g => `<li style='margin:6px 0'>${g}</li>`).join("") + "</ul>";
 }
 
 function onEngineChange(){
   const eng = $("aiEngine").value;
   $("aiLoadBtn").style.display = eng === "webllm" ? "inline-block" : "none";
   $("ollamaCfg").style.display = eng === "ollama" ? "block" : "none";
-  if (eng === "rules") $("aiStatus").textContent = "Using built-in offline rule engine (instant, 0 MB download).";
-  else if (eng === "ollama") $("aiStatus").textContent = "Connects to local Ollama on http://localhost:11434 (requires OLLAMA_ORIGINS=*).";
-  else $("aiStatus").textContent = mlcEngine ? "Offline Browser AI model ready." : "Click 'Load AI Model' once to cache an offline LLM in your browser.";
+  if (eng === "rules") $("aiStatus").textContent = "Using built-in offline rule engine (instant, 0 MB).";
+  else if (eng === "ollama") $("aiStatus").textContent = "Connects to local Ollama on http://localhost:11434.";
+  else $("aiStatus").textContent = mlcEngine ? "Offline Browser AI ready." : "Click 'Load AI Model' once to cache an offline LLM.";
 }
 
 async function initWebLLM(){
   if (mlcEngine || mlcLoading) return;
   if (!navigator.gpu) {
-    $("aiStatus").textContent = "WebGPU not supported in this browser — using built-in offline rules or Ollama.";
+    $("aiStatus").textContent = "WebGPU not supported here — using built-in offline rules.";
     return;
   }
-  mlcLoading = true;
-  $("aiLoadBtn").disabled = true;
-  $("aiProg").style.display = "block";
-  $("aiStatus").textContent = "Loading WebLLM engine…";
+  mlcLoading = true; $("aiLoadBtn").disabled = true; $("aiProg").style.display = "block";
   try {
     const webllm = await import("https://esm.run/@mlc-ai/web-llm");
     const list = webllm.prebuiltAppConfig.model_list;
@@ -520,49 +810,60 @@ async function initWebLLM(){
       || list.find(m => /Qwen2\.5-0\.5B-Instruct.*q4f16_1/i.test(m.model_id))
       || list.find(m => /Llama-3\.2-1B-Instruct.*q4f16_1/i.test(m.model_id))
       || list[0];
-    $("aiStatus").textContent = `Downloading & caching ${picked.model_id} for offline use…`;
     mlcEngine = await webllm.CreateMLCEngine(picked.model_id, {
       initProgressCallback: p => {
         $("aiProgFill").style.width = Math.round((p.progress || 0) * 100) + "%";
-        $("aiStatus").textContent = p.text || "Preparing model…";
+        $("aiStatus").textContent = p.text || "Downloading model…";
       }
     });
-    $("aiStatus").textContent = `Offline AI ready (${picked.model_id}). Works without internet now!`;
+    $("aiStatus").textContent = `Offline AI ready (${picked.model_id}).`;
     $("aiLoadBtn").textContent = "Model Ready";
   } catch(e) {
-    $("aiStatus").textContent = "Could not load WebLLM (" + e.message + "). Using built-in offline rules.";
+    $("aiStatus").textContent = "WebLLM unavailable (" + e.message + "). Using offline rules.";
     $("aiLoadBtn").disabled = false;
   }
   mlcLoading = false;
 }
 
 function buildFieldContext(){
-  const c = CROPS[ci], adv = getAdvice();
-  return `You are AgroFlow, a concise agriculture advisor for Bidar, Karnataka farmers.
-Active Crop: ${c.n} (${c.kn}), target soil moisture ${c.low}%-${c.high}%.
-Live Field Data: Moisture=${state.moisture ?? "unknown"}%, Temp=${state.temp ?? "unknown"}C, Humidity=${state.humidity ?? "unknown"}%, Pump=${state.pump ? "ON" : "OFF"}, RainChance=${getRain()}%.
-Current Verdict: ${adv.title} (${adv.why}).
-Savings so far: ${sav.l} L water, ${sav.k.toFixed(1)} kWh power, ${sav.c} cycles skipped.
-Reply in 2-4 practical sentences.`;
+  const c = CROPS[ci], d = DISTRICTS[di], adv = getAdvice();
+  const replyLang = lang === "kn" ? "simple Kannada (ಕನ್ನಡ)" : "simple English";
+  return `You are AgroFlow, a friendly agriculture advisor for Karnataka farmers. Reply in ${replyLang} in 2-4 simple sentences.
+District: ${d.en} (${d.kn}), Primary Soil: ${SOIL_LABEL[d.soil].en}.
+Active Crop: ${c.n} (${c.kn}), target moisture ${c.low}%-${c.high}%.
+Live Data: Moisture=${state.moisture ?? "unknown"}%, Temp=${state.temp ?? "unknown"}C, Humidity=${state.humidity ?? "unknown"}%, Pump=${state.pump ? "ON" : "OFF"}, Rain=${getRain()}%.
+Verdict: ${adv.title} (${adv.why}). Savings: ${sav.l} L water, ${sav.k.toFixed(1)} kWh.`;
 }
 
 function ruleAnswer(q){
-  const l = q.toLowerCase(), adv = getAdvice(), c = CROPS[ci];
-  const matchedCrop = CROPS.find(x => l.includes(x.n.split(" ")[0].toLowerCase()) || l.includes(x.kn));
-  if (matchedCrop) {
-    return `${matchedCrop.n} (${matchedCrop.kn}): target moisture ${matchedCrop.low}%–${matchedCrop.high}%. ${matchedCrop.guide.slice(0,2).join(" ")}`;
+  const l = q.toLowerCase(), adv = getAdvice(), c = CROPS[ci], d = DISTRICTS[di];
+  const matched = CROPS.find(x => l.includes(x.n.split(" ")[0].toLowerCase()) || l.includes(x.kn));
+  if (matched) {
+    return lang==="kn"
+      ? `${matched.kn}: ತೇವಾಂಶ ಗುರಿ ${matched.low}%–${matched.high}%. ${matched.guideKn.slice(0,2).join(" ")}`
+      : `${matched.n}: target moisture ${matched.low}%–${matched.high}%. ${matched.guide.slice(0,2).join(" ")}`;
   }
-  if (/save|saving|water saved|electric|power|kwh|litre/.test(l)) {
-    return `You have saved ${sav.l.toLocaleString()} L of water and ${sav.k.toFixed(1)} kWh of electricity across ${sav.c} skipped irrigation cycles.`;
+  if (/save|saving|water saved|electric|power|kwh|litre|ಉಳಿತಾಯ|ನೀರು ಉಳಿದ/.test(l)) {
+    return lang==="kn"
+      ? `ನೀವು ${sav.l.toLocaleString()} ಲೀಟರ್ ನೀರು ಮತ್ತು ${sav.k.toFixed(1)} kWh ವಿದ್ಯುತ್ ಉಳಿಸಿದ್ದೀರಿ.`
+      : `You have saved ${sav.l.toLocaleString()} L water and ${sav.k.toFixed(1)} kWh power (${sav.c} cycles skipped).`;
   }
-  if (/water|irrigat|pump|moist|dry|wet/.test(l)) return `${adv.title}. ${adv.why}`;
-  if (/rain|weather|forecast|heat|hot|temp|humid/.test(l)) return weatherTips().join(" ");
-  if (/spray|fertil|pesticide/.test(l)) return getRain() >= 60 ? "Skip spraying/fertilizer — rain is likely." : "Good conditions for spraying early morning or evening.";
-  if (/crop|grow|plant|sow|black soil|red soil|kharif|rabi/.test(l)) {
-    const kharif = CROPS.filter(x => x.season.includes("kharif")).map(x => x.n).join(", ");
-    return `Active crop is ${c.n}. Kharif options include: ${kharif}. Open Crop Finder to score by soil and water.`;
+  if (/water|irrigat|pump|moist|dry|wet|ನೀರು|ಪಂಪ್/.test(l)) return `${adv.title}. ${adv.why}`;
+  if (/rain|weather|forecast|heat|hot|temp|humid|ಮಳೆ|ಹವಾಮಾನ/.test(l)) return weatherTips().join(" ");
+  if (/spray|fertil|pesticide|ಗೊಬ್ಬರ|ಸಿಂಪ/.test(l)) {
+    return getRain() >= 60
+      ? (lang==="kn"?"ಮಳೆ ಸಾಧ್ಯತೆ ಇದೆ, ಸಿಂಪಡಣೆ ಮಾಡಬೇಡಿ.":"Skip spraying — rain is likely.")
+      : (lang==="kn"?"ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ಸಿಂಪಡಣೆ ಮಾಡಲು ಉತ್ತಮ ಸಮಯ.":"Good time to spray early morning or evening.");
   }
-  return `For ${c.n}: ${adv.title}. (${adv.why}) Ask about watering, spraying, savings, or any of the 8 Bidar crops.`;
+  if (/district|soil|crop|ಜಿಲ್ಲೆ|ಮಣ್ಣು|ಬೆಳೆ/.test(l)) {
+    const best = CROPS.filter(x => x.soil.includes(d.soil)).map(x => lang==="kn"?x.kn:x.n).join(", ");
+    return lang==="kn"
+      ? `${d.kn} ಜಿಲ್ಲೆಯ ${SOIL_LABEL[d.soil].kn} ಗೆ ಸೂಕ್ತ ಬೆಳೆಗಳು: ${best}.`
+      : `For ${d.en} (${SOIL_LABEL[d.soil].en}), good crops include: ${best}.`;
+  }
+  return lang==="kn"
+    ? `${c.kn} ಸ್ಥಿತಿ: ${adv.title}. ನೀರು, ಮಳೆ, ಗೊಬ್ಬರ ಅಥವಾ ಬೆಳೆ ಬಗ್ಗೆ ಕೇಳಿ.`
+    : `For ${c.n}: ${adv.title}. Ask about watering, spraying, savings, or crops in ${d.en}.`;
 }
 
 function quickAsk(text){ $("chatIn").value = text; askAdvisor(); }
@@ -573,7 +874,7 @@ async function askAdvisor(){
   $("chatLog").innerHTML += `<div class="chat-me">${q.replace(/</g,"&lt;")}</div>`;
   $("chatIn").value = "";
   const replyEl = document.createElement("div");
-  replyEl.textContent = "Thinking…";
+  replyEl.textContent = lang==="kn" ? "ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ…" : "Thinking…";
   $("chatLog").appendChild(replyEl);
   $("chatLog").scrollTop = 1e6;
 
@@ -592,10 +893,7 @@ async function askAdvisor(){
       const model = $("ollamaModel").value.trim() || "llama3.2";
       const r = await fetch("http://localhost:11434/api/chat", {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({
-          model, stream: false,
-          messages: [{role:"system", content: buildFieldContext()}, {role:"user", content: q}]
-        })
+        body: JSON.stringify({model, stream:false, messages:[{role:"system", content:buildFieldContext()}, {role:"user", content:q}]})
       });
       if (!r.ok) throw new Error("Ollama HTTP " + r.status);
       const data = await r.json();
@@ -604,7 +902,7 @@ async function askAdvisor(){
       return;
     }
   } catch(e) {
-    replyEl.textContent = ruleAnswer(q) + " [Offline fallback]";
+    replyEl.textContent = ruleAnswer(q);
     $("chatLog").scrollTop = 1e6;
     return;
   }
@@ -626,6 +924,7 @@ function pushSim(m, t, h, pump, label){
   setModePill(label, true);
   $("syncNote").textContent = label + " (synced to Firebase)";
   renderDashboard();
+  renderRecommendations();
   processSavingsAndAlerts();
   fetch(DB + "/field1.json", {
     method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(state)
@@ -651,14 +950,18 @@ function runScenario(kind, btn){
 function resumeLive(btn){
   simMode = false; rainOverride = null;
   setScenBtn(btn || $("btnLive"));
-  setModePill("Live ESP32", false);
+  setModePill(lang==="kn"?"ಲೈವ್ ESP32":"Live ESP32", false);
   fetchLive();
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 $("tgTok").value = localStorage.getItem("agroflow_tg_tok") || "";
 $("tgCid").value = localStorage.getItem("agroflow_tg_cid") || "";
-renderSavings(); renderGuide(); renderWeather(); loadWeather(); fetchLive();
+$("fSoil").value = DISTRICTS[di].soil;
+renderSavings();
+applyLanguage();
+loadWeather();
+fetchLive();
 setInterval(fetchLive, 2000);
 setInterval(loadWeather, 600000);
 </script>

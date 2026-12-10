@@ -20,7 +20,9 @@ Crop crops[] = {
   {"Soybean", 35, 55},
   {"Green Gram", 30, 48},
   {"Sunflower", 30, 50},
-  {"Maize", 40, 65}
+  {"Maize", 40, 65},
+  {"Ragi", 30, 55},
+  {"Paddy", 60, 85}
 };
 const int NUM_CROPS = sizeof(crops) / sizeof(crops[0]);
 int cropIndex = 0;
